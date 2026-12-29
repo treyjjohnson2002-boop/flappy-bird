@@ -89,7 +89,7 @@
       <div id="ach-toast" class="ach-toast" role="status" aria-live="polite" hidden>
         <div class="ach-toast-icon" id="ach-toast-icon" aria-hidden="true">★</div>
         <div class="ach-toast-body">
-          <div class="ach-toast-kicker">SANCTUARY UPGRADE UNLOCKED</div>
+          <div class="ach-toast-kicker" id="ach-toast-kicker">SANCTUARY UPGRADE UNLOCKED</div>
           <div class="ach-toast-title" id="ach-toast-title">Meadow Perch</div>
           <div class="ach-toast-sub" id="ach-toast-sub">Wildflowers added to your nest</div>
         </div>
@@ -106,7 +106,7 @@
           <div class="shop-handle" aria-hidden="true"></div>
           <div class="shop-header">
             <div>
-              <h2 id="ach-title">Sanctuary &amp; Feats</h2>
+              <h2 id="ach-title">Achievements</h2>
               <p class="shop-subtitle" id="ach-progress">0 / 20 Pillar &amp; Nest Upgrades</p>
             </div>
             <div class="shop-header-right">
@@ -119,7 +119,18 @@
             </div>
           </div>
 
-          <div class="ach-overview-bar" aria-label="Overall sanctuary progress">
+          <div class="shop-tabs ach-tabs" role="tablist" aria-label="Achievement categories">
+            <button id="tab-ach-sanctuary" class="shop-tab is-active" type="button" role="tab" aria-selected="true">
+              <span>Sanctuary (20)</span>
+              <span id="tab-ach-sanctuary-dot" class="tab-dot ach-dot" hidden aria-hidden="true"></span>
+            </button>
+            <button id="tab-ach-skins" class="shop-tab" type="button" role="tab" aria-selected="false">
+              <span>Skin Feats (10)</span>
+              <span id="tab-ach-skins-dot" class="tab-dot ach-dot" hidden aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="ach-overview-bar" aria-label="Overall achievement progress">
             <div class="ach-overview-track">
               <div class="ach-overview-fill" id="ach-overview-fill" style="width: 0%"></div>
             </div>
@@ -138,7 +149,7 @@
           <div class="shop-header">
             <div>
               <h2 id="shop-title">Shop</h2>
-              <p class="shop-subtitle" id="shop-progress">1 / 10 Birds Unlocked</p>
+              <p class="shop-subtitle" id="shop-progress">1 / 20 Birds Unlocked</p>
             </div>
             <div class="shop-header-right">
               <div class="shop-balance" aria-label="Coin balance">

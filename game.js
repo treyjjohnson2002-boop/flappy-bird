@@ -53,7 +53,7 @@
   const STORAGE_KEY_ACH_UNSEEN = 'flappy_modern_ach_unseen_v1';
   const STORAGE_KEY_UNLOCKED_THEMES = 'flappy_modern_unlocked_themes_v1';
 
-  // 10 distinct cosmetic skins with unique accessories, palettes, and flight trails
+  // 20 distinct cosmetic skins (10 coin-purchasable Shop Birds + 10 Achievement Birds) with unique accessories & trails
   const BIRD_SKINS = [
     {
       id: 'solar',
@@ -224,11 +224,202 @@
       trail: 'rainbow',
       glow: 'rgba(192, 132, 252, 0.65)',
       accessory: 'halo'
+    },
+    // 10 Exclusive Achievement-Unlocked Bird Skins (each unlocked by its matching Skin Feat)
+    {
+      id: 'aviator',
+      name: 'Ace Aviator',
+      tier: 'rare',
+      price: 0,
+      unlockType: 'achievement',
+      achievementId: 'skin_ach_flights_25',
+      top: '#FDE68A',
+      mid: '#D97706',
+      deep: '#78350F',
+      wing: '#FFFBEB',
+      wingEdge: '#F59E0B',
+      beakTop: '#FDE68A',
+      beakMid: '#F59E0B',
+      beakDeep: '#92400E',
+      trail: 'rgba(255, 251, 235, 0.66)',
+      glow: 'rgba(245, 158, 11, 0.5)',
+      accessory: 'aviator'
+    },
+    {
+      id: 'midas',
+      name: 'Gilded Midas',
+      tier: 'rare',
+      price: 0,
+      unlockType: 'achievement',
+      achievementId: 'skin_ach_coin_streak_15',
+      top: '#FEFCE8',
+      mid: '#FACC15',
+      deep: '#A16207',
+      wing: '#FEF9C3',
+      wingEdge: '#CA8A04',
+      beakTop: '#FEF9C3',
+      beakMid: '#EAB308',
+      beakDeep: '#854D0E',
+      trail: 'gold_shimmer',
+      glow: 'rgba(250, 204, 21, 0.68)',
+      accessory: 'midas'
+    },
+    {
+      id: 'samurai',
+      name: 'Ronin Blade',
+      tier: 'epic',
+      price: 0,
+      unlockType: 'achievement',
+      achievementId: 'skin_ach_precision_10',
+      top: '#FFF1F2',
+      mid: '#E11D48',
+      deep: '#4C0519',
+      wing: '#475569',
+      wingEdge: '#0F172A',
+      beakTop: '#FEF08A',
+      beakMid: '#EAB308',
+      beakDeep: '#92400E',
+      trail: 'rgba(244, 63, 94, 0.72)',
+      glow: 'rgba(225, 29, 72, 0.56)',
+      accessory: 'samurai'
+    },
+    {
+      id: 'phantom',
+      name: 'Spectral Wraith',
+      tier: 'epic',
+      price: 0,
+      unlockType: 'achievement',
+      achievementId: 'skin_ach_close_calls_30',
+      top: '#ECFEFF',
+      mid: '#22D3EE',
+      deep: '#4C1D95',
+      wing: '#A5F3FC',
+      wingEdge: '#8B5CF6',
+      beakTop: '#CFFAFE',
+      beakMid: '#38BDF8',
+      beakDeep: '#4338CA',
+      trail: 'spectral',
+      glow: 'rgba(34, 211, 238, 0.68)',
+      accessory: 'phantom'
+    },
+    {
+      id: 'jade_wyrm',
+      name: 'Jade Wyrm',
+      tier: 'epic',
+      price: 0,
+      unlockType: 'achievement',
+      achievementId: 'skin_ach_lifetime_coins_500',
+      top: '#A7F3D0',
+      mid: '#10B981',
+      deep: '#064E3B',
+      wing: '#6EE7B7',
+      wingEdge: '#047857',
+      beakTop: '#FEF08A',
+      beakMid: '#F59E0B',
+      beakDeep: '#92400E',
+      trail: 'rgba(52, 211, 153, 0.72)',
+      glow: 'rgba(16, 185, 129, 0.62)',
+      accessory: 'wyrm'
+    },
+    {
+      id: 'eclipse',
+      name: 'Solar Eclipse',
+      tier: 'legendary',
+      price: 0,
+      unlockType: 'achievement',
+      achievementId: 'skin_ach_dark_200',
+      top: '#312E81',
+      mid: '#0F172A',
+      deep: '#020617',
+      wing: '#1E1B4B',
+      wingEdge: '#F97316',
+      beakTop: '#FEF08A',
+      beakMid: '#F97316',
+      beakDeep: '#9A3412',
+      trail: 'eclipse',
+      glow: 'rgba(249, 115, 22, 0.75)',
+      accessory: 'eclipse'
+    },
+    {
+      id: 'valkyrie',
+      name: 'Tempest Valkyrie',
+      tier: 'legendary',
+      price: 0,
+      unlockType: 'achievement',
+      achievementId: 'skin_ach_score_400',
+      top: '#F0F9FF',
+      mid: '#0284C7',
+      deep: '#1E1B4B',
+      wing: '#F8FAFC',
+      wingEdge: '#38BDF8',
+      beakTop: '#FEF9C3',
+      beakMid: '#FACC15',
+      beakDeep: '#B45309',
+      trail: 'lightning',
+      glow: 'rgba(56, 189, 248, 0.72)',
+      accessory: 'valkyrie'
+    },
+    {
+      id: 'kitsune',
+      name: 'Kitsune Blossom',
+      tier: 'legendary',
+      price: 0,
+      unlockType: 'achievement',
+      achievementId: 'skin_ach_worlds_200',
+      top: '#FFFFFF',
+      mid: '#FCE7F3',
+      deep: '#EC4899',
+      wing: '#FFF1F2',
+      wingEdge: '#F472B6',
+      beakTop: '#FDE68A',
+      beakMid: '#FB7185',
+      beakDeep: '#BE123C',
+      trail: 'sakura',
+      glow: 'rgba(244, 114, 182, 0.64)',
+      accessory: 'kitsune'
+    },
+    {
+      id: 'magma_titan',
+      name: 'Magma Warden',
+      tier: 'mythic',
+      price: 0,
+      unlockType: 'achievement',
+      achievementId: 'skin_ach_pipes_2500',
+      top: '#57534E',
+      mid: '#292524',
+      deep: '#0C0A09',
+      wing: '#44403C',
+      wingEdge: '#EA580C',
+      beakTop: '#FEF08A',
+      beakMid: '#F97316',
+      beakDeep: '#B91C1C',
+      trail: 'magma',
+      glow: 'rgba(234, 88, 12, 0.72)',
+      accessory: 'magma'
+    },
+    {
+      id: 'prism_seraph',
+      name: 'Prism Seraph',
+      tier: 'apex',
+      price: 0,
+      unlockType: 'achievement',
+      achievementId: 'skin_ach_score_600',
+      top: '#FFFFFF',
+      mid: '#E0F2FE',
+      deep: '#A855F7',
+      wing: '#FEF9C3',
+      wingEdge: '#67E8F9',
+      beakTop: '#FEF9C3',
+      beakMid: '#FACC15',
+      beakDeep: '#C084FC',
+      trail: 'prism',
+      glow: 'rgba(103, 232, 249, 0.78)',
+      accessory: 'seraph'
     }
   ];
 
-  // 20 Sanctuary Achievements — each permanently builds a new visual layer onto the starting pillar & nest.
-  // Score, coin, endurance, and world-mastery tiers stretch all the way to 1,000+ for elite players!
+  // 30 Achievements: 20 Sanctuary Achievements (building visual layers onto the starting pillar & nest)
+  // + 10 Skin Feats (each permanently unlocking an exclusive bird skin), tuned for high-skill players up to 1,000+!
   const ACHIEVEMENTS = [
     {
       id: 'score_15',
@@ -503,16 +694,203 @@
       name: 'Enchanted Roost',
       icon: '🦋',
       tier: 'epic',
-      desc: 'Unlock 5 different bird skins in the Shop',
+      desc: 'Unlock 5 different bird skins',
       visualLabel: 'Ties silk nest ribbon & summons butterflies',
       toastVisual: 'Silk ribbon & butterflies added to nest',
       reward: 30,
       check: (c) => c.skinsOwned >= 5,
       progress: (c) => ({ current: Math.min(5, c.skinsOwned), target: 5, label: `${Math.min(5, c.skinsOwned)} / 5` })
+    },
+    // 10 Skin Feat Achievements — each permanently unlocks a unique exclusive bird skin!
+    {
+      id: 'skin_ach_flights_25',
+      category: 'skin',
+      unlocksSkin: 'aviator',
+      name: 'Sky Veteran',
+      icon: '🥽',
+      tier: 'rare',
+      desc: 'Complete 25 flights with a score of 10+',
+      visualLabel: 'Unlocks Ace Aviator bird skin',
+      toastVisual: 'Unlocked Bird Skin: Ace Aviator',
+      reward: 15,
+      check: (c) => c.stats.flightsOver10 >= 25,
+      progress: (c) => ({
+        current: Math.min(25, c.stats.flightsOver10),
+        target: 25,
+        label: `${Math.min(25, c.stats.flightsOver10)} / 25`
+      })
+    },
+    {
+      id: 'skin_ach_coin_streak_15',
+      category: 'skin',
+      unlocksSkin: 'midas',
+      name: 'Magnet Wings',
+      icon: '🧲',
+      tier: 'rare',
+      desc: 'Collect 15 coins in a row without missing one',
+      visualLabel: 'Unlocks Gilded Midas bird skin',
+      toastVisual: 'Unlocked Bird Skin: Gilded Midas',
+      reward: 20,
+      check: (c) => c.peakCoinStreak >= 15,
+      progress: (c) => ({
+        current: Math.min(15, c.peakCoinStreak),
+        target: 15,
+        label: `${Math.min(15, c.peakCoinStreak)} / 15`
+      })
+    },
+    {
+      id: 'skin_ach_precision_10',
+      category: 'skin',
+      unlocksSkin: 'samurai',
+      name: 'Thread the Needle',
+      icon: '🎯',
+      tier: 'epic',
+      desc: 'Pass dead-center through 10 pipes in a row',
+      visualLabel: 'Unlocks Ronin Blade bird skin',
+      toastVisual: 'Unlocked Bird Skin: Ronin Blade',
+      reward: 25,
+      check: (c) => c.peakCenterStreak >= 10,
+      progress: (c) => ({
+        current: Math.min(10, c.peakCenterStreak),
+        target: 10,
+        label: `${Math.min(10, c.peakCenterStreak)} / 10`
+      })
+    },
+    {
+      id: 'skin_ach_close_calls_30',
+      category: 'skin',
+      unlocksSkin: 'phantom',
+      name: 'Phantom Graze',
+      icon: '👻',
+      tier: 'epic',
+      desc: 'Pull off 30 close calls skimming past pipe edges',
+      visualLabel: 'Unlocks Spectral Wraith bird skin',
+      toastVisual: 'Unlocked Bird Skin: Spectral Wraith',
+      reward: 30,
+      check: (c) => c.stats.totalCloseCalls >= 30,
+      progress: (c) => ({
+        current: Math.min(30, c.stats.totalCloseCalls),
+        target: 30,
+        label: `${Math.min(30, c.stats.totalCloseCalls)} / 30`
+      })
+    },
+    {
+      id: 'skin_ach_lifetime_coins_500',
+      category: 'skin',
+      unlocksSkin: 'jade_wyrm',
+      name: 'Vault Tycoon',
+      icon: '🐉',
+      tier: 'epic',
+      desc: 'Collect 500 lifetime coins across all runs',
+      visualLabel: 'Unlocks Jade Wyrm bird skin',
+      toastVisual: 'Unlocked Bird Skin: Jade Wyrm',
+      reward: 35,
+      check: (c) => c.stats.totalCoinsEarned >= 500,
+      progress: (c) => ({
+        current: Math.min(500, c.stats.totalCoinsEarned),
+        target: 500,
+        label: `${Math.min(500, c.stats.totalCoinsEarned).toLocaleString()} / 500`
+      })
+    },
+    {
+      id: 'skin_ach_dark_200',
+      category: 'skin',
+      unlocksSkin: 'eclipse',
+      name: 'Midnight Ace',
+      icon: '🌘',
+      tier: 'legendary',
+      desc: 'Score 200+ in Night, Arctic, Volcano, Cyberpunk, or Nebula',
+      visualLabel: 'Unlocks Solar Eclipse bird skin',
+      toastVisual: 'Unlocked Bird Skin: Solar Eclipse',
+      reward: 45,
+      check: (c) => c.bestDarkScore >= 200,
+      progress: (c) => ({
+        current: Math.min(200, c.bestDarkScore),
+        target: 200,
+        label: `${Math.min(200, c.bestDarkScore)} / 200`
+      })
+    },
+    {
+      id: 'skin_ach_score_400',
+      category: 'skin',
+      unlocksSkin: 'valkyrie',
+      name: 'Cloudbreaker',
+      icon: '🌩️',
+      tier: 'legendary',
+      desc: 'Score 400 in a single flight',
+      visualLabel: 'Unlocks Tempest Valkyrie bird skin',
+      toastVisual: 'Unlocked Bird Skin: Tempest Valkyrie',
+      reward: 60,
+      check: (c) => c.peakScore >= 400,
+      progress: (c) => ({
+        current: Math.min(400, c.peakScore),
+        target: 400,
+        label: `${Math.min(400, c.peakScore)} / 400`
+      })
+    },
+    {
+      id: 'skin_ach_worlds_200',
+      category: 'skin',
+      unlocksSkin: 'kitsune',
+      name: 'Grand Voyager',
+      icon: '🦊',
+      tier: 'legendary',
+      desc: 'Score 200+ in 3 different World Themes',
+      visualLabel: 'Unlocks Kitsune Blossom bird skin',
+      toastVisual: 'Unlocked Bird Skin: Kitsune Blossom',
+      reward: 75,
+      check: (c) => c.worlds200Cleared >= 3,
+      progress: (c) => ({
+        current: Math.min(3, c.worlds200Cleared),
+        target: 3,
+        label: `${Math.min(3, c.worlds200Cleared)} / 3 Worlds`
+      })
+    },
+    {
+      id: 'skin_ach_pipes_2500',
+      category: 'skin',
+      unlocksSkin: 'magma_titan',
+      name: 'Iron Wings',
+      icon: '🌋',
+      tier: 'mythic',
+      desc: 'Clear 2,500 total pipes across all runs',
+      visualLabel: 'Unlocks Magma Warden bird skin',
+      toastVisual: 'Unlocked Bird Skin: Magma Warden',
+      reward: 90,
+      check: (c) => c.stats.totalPipes >= 2500,
+      progress: (c) => ({
+        current: Math.min(2500, c.stats.totalPipes),
+        target: 2500,
+        label: `${Math.min(2500, c.stats.totalPipes).toLocaleString()} / 2,500`
+      })
+    },
+    {
+      id: 'skin_ach_score_600',
+      category: 'skin',
+      unlocksSkin: 'prism_seraph',
+      name: 'Supernova Sovereign',
+      icon: '🪽',
+      tier: 'apex',
+      desc: 'Score 600 in a single flight',
+      visualLabel: 'Unlocks Prism Seraph bird skin',
+      toastVisual: 'Unlocked Bird Skin: Prism Seraph',
+      reward: 150,
+      check: (c) => c.peakScore >= 600,
+      progress: (c) => ({
+        current: Math.min(600, c.peakScore),
+        target: 600,
+        label: `${Math.min(600, c.peakScore)} / 600`
+      })
     }
   ];
 
+  const SANCTUARY_ACHIEVEMENTS = ACHIEVEMENTS.filter((a) => !a.unlocksSkin);
+  const SKIN_ACHIEVEMENTS = ACHIEVEMENTS.filter((a) => Boolean(a.unlocksSkin));
+  const SKIN_BY_ID = Object.fromEntries(BIRD_SKINS.map((s) => [s.id, s]));
+  const ACH_BY_ID = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]));
+
   const CLASSIC_THEMES = ['day', 'sunset', 'night'];
+  const DARK_THEMES = ['night', 'arctic', 'volcano', 'cyberpunk', 'nebula'];
   const THEME_ORDER = ['day', 'sunset', 'night', 'sakura', 'arctic', 'volcano', 'cyberpunk', 'nebula'];
   const THEMES = {
     day: {
@@ -1063,6 +1441,11 @@
       totalStarCoins: 0,
       bestRunCoins: 0,
       bestRunStarCoins: 0,
+      flightsOver10: 0,
+      totalCoinsEarned: 0,
+      bestCoinStreak: 0,
+      bestCenterStreak: 0,
+      totalCloseCalls: 0,
       themeBest: makeEmptyThemeBest()
     };
     try {
@@ -1080,6 +1463,11 @@
         totalStarCoins: Math.max(0, Number(p.totalStarCoins) || 0),
         bestRunCoins: Math.max(0, Number(p.bestRunCoins) || 0),
         bestRunStarCoins: Math.max(0, Number(p.bestRunStarCoins) || 0),
+        flightsOver10: Math.max(0, Number(p.flightsOver10) || 0),
+        totalCoinsEarned: Math.max(0, Number(p.totalCoinsEarned) || 0),
+        bestCoinStreak: Math.max(0, Number(p.bestCoinStreak) || 0),
+        bestCenterStreak: Math.max(0, Number(p.bestCenterStreak) || 0),
+        totalCloseCalls: Math.max(0, Number(p.totalCloseCalls) || 0),
         themeBest
       };
     } catch {
@@ -1099,6 +1487,22 @@
   let unlockedAchievements = loadUnlockedAchievements();
   let stats = loadStats();
   let hasUnseenAchievements = safeGet(STORAGE_KEY_ACH_UNSEEN, '0') === '1';
+  let unseenSanctuaryAch = hasUnseenAchievements;
+  let unseenSkinAch = false;
+
+  // Ensure any already-earned Skin Feat achievements grant their matching bird skin
+  function syncAchievementSkins() {
+    let added = false;
+    SKIN_ACHIEVEMENTS.forEach((ach) => {
+      if (unlockedAchievements.has(ach.id) && ach.unlocksSkin && !unlockedSkins.has(ach.unlocksSkin)) {
+        unlockedSkins.add(ach.unlocksSkin);
+        added = true;
+      }
+    });
+    if (added) saveUnlockedSkins();
+    return added;
+  }
+  syncAchievementSkins();
 
   const savedSkinId = safeGet(STORAGE_KEY_SKIN_ID, 'solar');
   let equippedSkinId = unlockedSkins.has(savedSkinId) && BIRD_SKINS.some((s) => s.id === savedSkinId) ? savedSkinId : 'solar';
@@ -1107,16 +1511,35 @@
   const validSavedTheme = unlockedThemes.has(savedTheme) && THEMES[savedTheme] ? savedTheme : 'day';
   let themeIndex = Math.max(0, THEME_ORDER.indexOf(validSavedTheme));
 
-  // Backfill baseline stats from any pre-existing saved bestScore (e.g. a 213 record!)
-  if (bestScore > 0) {
+  // Backfill baseline stats gracefully from any pre-existing saved records & purchases
+  {
     let dirty = false;
-    if (stats.totalPipes < bestScore) {
-      stats.totalPipes = bestScore;
-      dirty = true;
+    if (bestScore > 0) {
+      if (stats.totalPipes < bestScore) {
+        stats.totalPipes = bestScore;
+        dirty = true;
+      }
+      const activeThemeKey = THEME_ORDER[themeIndex];
+      if ((stats.themeBest[activeThemeKey] || 0) < bestScore) {
+        stats.themeBest[activeThemeKey] = bestScore;
+        dirty = true;
+      }
+      if (bestScore >= 10 && stats.flightsOver10 < 1) {
+        stats.flightsOver10 = 1;
+        dirty = true;
+      }
     }
-    const activeThemeKey = THEME_ORDER[themeIndex];
-    if ((stats.themeBest[activeThemeKey] || 0) < bestScore) {
-      stats.themeBest[activeThemeKey] = bestScore;
+    const spentOnSkins = BIRD_SKINS.reduce(
+      (sum, s) => sum + (!s.achievementId && unlockedSkins.has(s.id) ? s.price : 0),
+      0
+    );
+    const spentOnThemes = THEME_ORDER.reduce(
+      (sum, id) => sum + (unlockedThemes.has(id) ? THEMES[id].price : 0),
+      0
+    );
+    const minLifetimeCoins = totalCoins + spentOnSkins + spentOnThemes;
+    if (stats.totalCoinsEarned < minLifetimeCoins) {
+      stats.totalCoinsEarned = minLifetimeCoins;
       dirty = true;
     }
     if (dirty) saveStats();
@@ -1127,7 +1550,7 @@
   }
 
   function getSkin() {
-    return BIRD_SKINS.find((s) => s.id === equippedSkinId) || BIRD_SKINS[0];
+    return SKIN_BY_ID[equippedSkinId] || BIRD_SKINS[0];
   }
 
   function getTheme() {
@@ -1140,11 +1563,16 @@
   let displayScore = 0;
   let runCoins = 0;
   let runStarCoins = 0;
+  let runCoinStreak = 0;
+  let runCenterStreak = 0;
+  let runCountedFlight10 = false;
   let pipeCount = 0;
   let isNewBest = false;
   let shopOpen = false;
   let shopTab = 'skins'; // 'skins' | 'themes'
   let achOpen = false;
+  let achTab = 'sanctuary'; // 'sanctuary' | 'skins'
+  let highlightedAchId = null;
   let pausedByModal = false;
   let runUnlockedAchievements = [];
 
@@ -1192,6 +1620,7 @@
 
   const achToast = document.getElementById('ach-toast');
   const achToastIcon = document.getElementById('ach-toast-icon');
+  const achToastKicker = document.getElementById('ach-toast-kicker');
   const achToastTitle = document.getElementById('ach-toast-title');
   const achToastSub = document.getElementById('ach-toast-sub');
   const achToastCoins = document.getElementById('ach-toast-coins');
@@ -1204,6 +1633,10 @@
   const achTierPill = document.getElementById('ach-tier-pill');
   const achOverviewFill = document.getElementById('ach-overview-fill');
   const achOverviewMeta = document.getElementById('ach-overview-meta');
+  const tabAchSanctuary = document.getElementById('tab-ach-sanctuary');
+  const tabAchSkins = document.getElementById('tab-ach-skins');
+  const tabAchSanctuaryDot = document.getElementById('tab-ach-sanctuary-dot');
+  const tabAchSkinsDot = document.getElementById('tab-ach-skins-dot');
 
   const shopOverlay = document.getElementById('shop-overlay');
   const shopBackdrop = document.getElementById('shop-backdrop');
@@ -1221,7 +1654,7 @@
   }
 
   function hasAffordableSkin() {
-    return BIRD_SKINS.some((s) => !unlockedSkins.has(s.id) && totalCoins >= s.price);
+    return BIRD_SKINS.some((s) => !s.achievementId && !unlockedSkins.has(s.id) && totalCoins >= s.price);
   }
 
   function hasAffordableTheme() {
@@ -1250,10 +1683,15 @@
     const ach = toastQueue.shift();
     toastActive = true;
 
+    const isSkinFeat = Boolean(ach.unlocksSkin);
     achToastIcon.textContent = ach.icon;
+    if (achToastKicker) {
+      achToastKicker.textContent = isSkinFeat ? 'NEW BIRD SKIN UNLOCKED' : 'SANCTUARY UPGRADE UNLOCKED';
+    }
     achToastTitle.textContent = ach.name;
     achToastSub.textContent = ach.toastVisual;
     achToastCoins.textContent = `+${ach.reward}`;
+    achToast.classList.toggle('is-skin-toast', isSkinFeat);
     achToast.classList.remove('is-leaving');
     achToast.hidden = false;
 
@@ -1268,21 +1706,29 @@
         toastActive = false;
         showNextToast();
       }, 250);
-    }, 3200);
+    }, 3400);
   }
 
   function getAchievementContext() {
     const peakScore = Math.max(bestScore, score);
     const peakRunCoins = Math.max(stats.bestRunCoins, runCoins);
     const peakRunStarCoins = Math.max(stats.bestRunStarCoins, runStarCoins);
+    const peakCoinStreak = Math.max(stats.bestCoinStreak, runCoinStreak);
+    const peakCenterStreak = Math.max(stats.bestCenterStreak, runCenterStreak);
     const themesCleared = CLASSIC_THEMES.filter((k) => (stats.themeBest[k] || 0) >= 25).length;
     const worldsMastered = THEME_ORDER.filter((k) => (stats.themeBest[k] || 0) >= 100).length;
+    const worlds200Cleared = THEME_ORDER.filter((k) => (stats.themeBest[k] || 0) >= 200).length;
+    const bestDarkScore = DARK_THEMES.reduce((best, k) => Math.max(best, stats.themeBest[k] || 0), 0);
     return {
       peakScore,
       peakRunCoins,
       peakRunStarCoins,
+      peakCoinStreak,
+      peakCenterStreak,
       themesCleared,
       worldsMastered,
+      worlds200Cleared,
+      bestDarkScore,
       skinsOwned: unlockedSkins.size,
       stats
     };
@@ -1290,31 +1736,48 @@
 
   function evaluateAchievements(opts = {}) {
     const { silent = false } = opts;
-    const ctxData = getAchievementContext();
     let unlockedAny = false;
+    let unlockedSkinAny = false;
 
-    ACHIEVEMENTS.forEach((ach) => {
-      if (unlockedAchievements.has(ach.id)) return;
-      if (!ach.check(ctxData)) return;
+    // Run up to 2 passes so unlocking a skin feat can immediately satisfy skins_5
+    for (let pass = 0; pass < 2; pass++) {
+      const ctxData = getAchievementContext();
+      let unlockedThisPass = false;
 
-      unlockedAchievements.add(ach.id);
-      unlockedAny = true;
+      ACHIEVEMENTS.forEach((ach) => {
+        if (unlockedAchievements.has(ach.id)) return;
+        if (!ach.check(ctxData)) return;
 
-      if (ach.reward > 0) {
-        totalCoins += ach.reward;
-        safeSet(STORAGE_KEY_COINS, totalCoins);
-      }
+        unlockedAchievements.add(ach.id);
+        unlockedAny = true;
+        unlockedThisPass = true;
 
-      if (!silent) {
-        hasUnseenAchievements = true;
-        safeSet(STORAGE_KEY_ACH_UNSEEN, '1');
-        runUnlockedAchievements.push(ach);
-        toastQueue.push(ach);
-        audio.achievement();
-        pulseCoinHud();
-      }
-    });
+        if (ach.unlocksSkin && !unlockedSkins.has(ach.unlocksSkin)) {
+          unlockedSkins.add(ach.unlocksSkin);
+          unlockedSkinAny = true;
+        }
 
+        if (ach.reward > 0) {
+          totalCoins += ach.reward;
+          safeSet(STORAGE_KEY_COINS, totalCoins);
+        }
+
+        if (!silent) {
+          hasUnseenAchievements = true;
+          if (ach.unlocksSkin) unseenSkinAch = true;
+          else unseenSanctuaryAch = true;
+          safeSet(STORAGE_KEY_ACH_UNSEEN, '1');
+          runUnlockedAchievements.push(ach);
+          toastQueue.push(ach);
+          audio.achievement();
+          pulseCoinHud();
+        }
+      });
+
+      if (!unlockedThisPass) break;
+    }
+
+    if (unlockedSkinAny) saveUnlockedSkins();
     if (unlockedAny) {
       saveUnlockedAchievements();
       updateHudIcons();
@@ -1345,6 +1808,8 @@
     if (tabSkinsDot) tabSkinsDot.hidden = !canBuySkin;
     if (tabThemesDot) tabThemesDot.hidden = !canBuyTheme;
     achBadge.hidden = !hasUnseenAchievements;
+    if (tabAchSanctuaryDot) tabAchSanctuaryDot.hidden = !unseenSanctuaryAch;
+    if (tabAchSkinsDot) tabAchSkinsDot.hidden = !unseenSkinAch;
 
     if (metaThemeColor) metaThemeColor.setAttribute('content', theme.metaColor);
 
@@ -1382,7 +1847,55 @@
     targetCtx.arc(0, 0, 32, 0, Math.PI * 2);
     targetCtx.fill();
 
-    // Tail feathers (phoenix gets glowing fiery tail)
+    // Behind-body signature auras (Solar Eclipse corona & Prism Seraph energy wings)
+    if (skin.accessory === 'eclipse') {
+      targetCtx.save();
+      const coronaR = 21.5 + Math.sin(time * 5) * 1.1;
+      const corona = targetCtx.createRadialGradient(0, 0, 14, 0, 0, coronaR + 7);
+      corona.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+      corona.addColorStop(0.42, 'rgba(249, 115, 22, 0.8)');
+      corona.addColorStop(0.76, 'rgba(194, 65, 12, 0.32)');
+      corona.addColorStop(1, 'rgba(249, 115, 22, 0)');
+      targetCtx.fillStyle = corona;
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, coronaR + 7, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.restore();
+    } else if (skin.accessory === 'seraph') {
+      const fan = Math.sin(wingPhase) * 0.22;
+      targetCtx.save();
+      targetCtx.globalAlpha = 0.72;
+      const sWingGrad = targetCtx.createLinearGradient(-28, -20, 4, 14);
+      sWingGrad.addColorStop(0, '#67E8F9');
+      sWingGrad.addColorStop(0.5, '#F5D0FE');
+      sWingGrad.addColorStop(1, '#FEF08A');
+      targetCtx.fillStyle = sWingGrad;
+      // Upper luminous seraph plume
+      targetCtx.save();
+      targetCtx.translate(-6, -8);
+      targetCtx.rotate(-0.55 + fan);
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, 0);
+      targetCtx.quadraticCurveTo(-15, -14, -24, -4);
+      targetCtx.quadraticCurveTo(-12, 2, 0, 4);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.restore();
+      // Lower luminous seraph plume
+      targetCtx.save();
+      targetCtx.translate(-8, 6);
+      targetCtx.rotate(0.45 - fan);
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, 0);
+      targetCtx.quadraticCurveTo(-13, 12, -21, 5);
+      targetCtx.quadraticCurveTo(-11, -1, 0, -3);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.restore();
+      targetCtx.restore();
+    }
+
+    // Tail feathers (custom silhouettes per legendary/achievement bird)
     const tailWag = Math.sin(wingPhase) * 0.14;
     targetCtx.save();
     targetCtx.translate(-16, 1);
@@ -1401,6 +1914,135 @@
       targetCtx.lineTo(2, 6);
       targetCtx.closePath();
       targetCtx.fill();
+    } else if (skin.accessory === 'phantom') {
+      const pGrad = targetCtx.createLinearGradient(-18, 0, 2, 0);
+      pGrad.addColorStop(0, 'rgba(103, 232, 249, 0.15)');
+      pGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.65)');
+      pGrad.addColorStop(1, 'rgba(124, 58, 237, 0.85)');
+      targetCtx.fillStyle = pGrad;
+      const w1 = Math.sin(time * 9) * 2.5;
+      const w2 = Math.cos(time * 8) * 2.5;
+      targetCtx.beginPath();
+      targetCtx.moveTo(2, -6);
+      targetCtx.quadraticCurveTo(-9, -9 + w1, -17, -4 - w1);
+      targetCtx.quadraticCurveTo(-11, 0, -15, 3 + w2);
+      targetCtx.quadraticCurveTo(-10, 8 - w2, -13, 9);
+      targetCtx.lineTo(2, 6);
+      targetCtx.closePath();
+      targetCtx.fill();
+    } else if (skin.accessory === 'wyrm') {
+      targetCtx.fillStyle = '#047857';
+      targetCtx.beginPath();
+      targetCtx.moveTo(2, -4);
+      targetCtx.quadraticCurveTo(-7, -7, -15, -2);
+      targetCtx.lineTo(-12, 1);
+      targetCtx.lineTo(-17, 5);
+      targetCtx.quadraticCurveTo(-8, 7, 2, 5);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.fillStyle = '#FACC15';
+      targetCtx.beginPath();
+      targetCtx.moveTo(-12, -2);
+      targetCtx.lineTo(-17, -4);
+      targetCtx.lineTo(-14, 1);
+      targetCtx.closePath();
+      targetCtx.fill();
+    } else if (skin.accessory === 'valkyrie') {
+      const boltGrad = targetCtx.createLinearGradient(-18, -6, 2, 6);
+      boltGrad.addColorStop(0, '#FEF08A');
+      boltGrad.addColorStop(0.55, '#38BDF8');
+      boltGrad.addColorStop(1, '#1D4ED8');
+      targetCtx.fillStyle = boltGrad;
+      const flicker = Math.sin(time * 16) * 1.6;
+      targetCtx.beginPath();
+      targetCtx.moveTo(2, -5);
+      targetCtx.lineTo(-9, -8);
+      targetCtx.lineTo(-6, -2);
+      targetCtx.lineTo(-16, -2 + flicker);
+      targetCtx.lineTo(-8, 3);
+      targetCtx.lineTo(-13, 8 - flicker);
+      targetCtx.lineTo(2, 5);
+      targetCtx.closePath();
+      targetCtx.fill();
+    } else if (skin.accessory === 'kitsune') {
+      // Plush multi-tuft kitsune brush tail with crimson-pink tips
+      [
+        { ang: -0.35, len: 15, tip: '#F43F5E' },
+        { ang: 0.05, len: 17, tip: '#FB7185' },
+        { ang: 0.42, len: 14, tip: '#F43F5E' }
+      ].forEach((tInfo) => {
+        targetCtx.save();
+        targetCtx.rotate(tInfo.ang);
+        const kGrad = targetCtx.createLinearGradient(-tInfo.len, 0, 2, 0);
+        kGrad.addColorStop(0, tInfo.tip);
+        kGrad.addColorStop(0.45, '#FBCFE8');
+        kGrad.addColorStop(1, '#FFFFFF');
+        targetCtx.fillStyle = kGrad;
+        targetCtx.beginPath();
+        targetCtx.moveTo(2, -3);
+        targetCtx.quadraticCurveTo(-tInfo.len * 0.55, -5.5, -tInfo.len, 0);
+        targetCtx.quadraticCurveTo(-tInfo.len * 0.55, 5.5, 2, 3);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.restore();
+      });
+    } else if (skin.accessory === 'magma') {
+      const mGrad = targetCtx.createLinearGradient(-16, 0, 2, 0);
+      mGrad.addColorStop(0, '#FEF08A');
+      mGrad.addColorStop(0.45, '#F97316');
+      mGrad.addColorStop(1, '#292524');
+      targetCtx.fillStyle = mGrad;
+      targetCtx.beginPath();
+      targetCtx.moveTo(2, -5);
+      targetCtx.lineTo(-13, -8 - Math.sin(time * 10) * 1.5);
+      targetCtx.lineTo(-8, 0);
+      targetCtx.lineTo(-15, 7 + Math.cos(time * 11) * 1.5);
+      targetCtx.lineTo(2, 5);
+      targetCtx.closePath();
+      targetCtx.fill();
+    } else if (skin.accessory === 'aviator') {
+      // Standard tail plus fluttering crimson aviator scarf trailing behind
+      targetCtx.fillStyle = skin.deep;
+      targetCtx.beginPath();
+      targetCtx.moveTo(2, -4);
+      targetCtx.lineTo(-9, -7);
+      targetCtx.lineTo(-6, 0);
+      targetCtx.lineTo(-10, 6);
+      targetCtx.lineTo(2, 4);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      const wave = Math.sin(time * 11) * 3;
+      targetCtx.fillStyle = '#DC2626';
+      targetCtx.beginPath();
+      targetCtx.moveTo(4, 4);
+      targetCtx.quadraticCurveTo(-6, 7 + wave, -16, 5 - wave * 0.7);
+      targetCtx.lineTo(-14, 10 - wave * 0.5);
+      targetCtx.quadraticCurveTo(-5, 11 + wave * 0.8, 4, 8);
+      targetCtx.closePath();
+      targetCtx.fill();
+    } else if (skin.accessory === 'samurai') {
+      // Standard tail plus whipping crimson hachimaki headband ribbons
+      targetCtx.fillStyle = skin.deep;
+      targetCtx.beginPath();
+      targetCtx.moveTo(2, -4);
+      targetCtx.lineTo(-10, -7);
+      targetCtx.lineTo(-6, 0);
+      targetCtx.lineTo(-10, 7);
+      targetCtx.lineTo(2, 5);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      const rWave = Math.sin(time * 13) * 2.4;
+      targetCtx.strokeStyle = '#EF4444';
+      targetCtx.lineWidth = 2.4;
+      targetCtx.lineCap = 'round';
+      targetCtx.beginPath();
+      targetCtx.moveTo(6, -11);
+      targetCtx.quadraticCurveTo(-4, -14 + rWave, -15, -10 - rWave);
+      targetCtx.moveTo(5, -9);
+      targetCtx.quadraticCurveTo(-5, -9 - rWave, -13, -5 + rWave);
+      targetCtx.stroke();
     } else {
       targetCtx.fillStyle = skin.deep;
       targetCtx.beginPath();
@@ -1414,7 +2056,7 @@
     }
     targetCtx.restore();
 
-    // Head accessory / crest behind body
+    // Head accessory / crest / horns / ears behind body
     if (skin.accessory === 'crest') {
       targetCtx.fillStyle = skin.mid;
       targetCtx.beginPath();
@@ -1450,9 +2092,80 @@
       targetCtx.quadraticCurveTo(9, -24 - Math.cos(time * 13) * 2, 13, -12);
       targetCtx.closePath();
       targetCtx.fill();
+    } else if (skin.accessory === 'midas') {
+      // Royal gold triple-feather plume crest
+      targetCtx.fillStyle = '#FEF08A';
+      targetCtx.strokeStyle = '#B45309';
+      targetCtx.lineWidth = 1;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-5, -13);
+      targetCtx.quadraticCurveTo(-4, -23, 1, -16);
+      targetCtx.quadraticCurveTo(4, -25, 8, -16);
+      targetCtx.quadraticCurveTo(12, -21, 12, -13);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+    } else if (skin.accessory === 'wyrm') {
+      // Swept-back golden dragon horns
+      targetCtx.strokeStyle = '#FACC15';
+      targetCtx.lineWidth = 3;
+      targetCtx.lineCap = 'round';
+      targetCtx.beginPath();
+      targetCtx.moveTo(-2, -13);
+      targetCtx.quadraticCurveTo(-9, -22, -15, -20);
+      targetCtx.moveTo(4, -13);
+      targetCtx.quadraticCurveTo(-2, -23, -8, -22);
+      targetCtx.stroke();
+    } else if (skin.accessory === 'kitsune') {
+      // Pointed mystic kitsune fox ears
+      [
+        { bx: -7, tx: -11, ty: -25, ex: 1 },
+        { bx: 2, tx: 6, ty: -24, ex: 11 }
+      ].forEach((ear) => {
+        targetCtx.fillStyle = '#FFFFFF';
+        targetCtx.strokeStyle = '#F472B6';
+        targetCtx.lineWidth = 1.1;
+        targetCtx.beginPath();
+        targetCtx.moveTo(ear.bx, -12);
+        targetCtx.lineTo(ear.tx, ear.ty);
+        targetCtx.lineTo(ear.ex, -13);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+        targetCtx.fillStyle = '#FB7185';
+        targetCtx.beginPath();
+        targetCtx.moveTo(ear.bx + 2, -13);
+        targetCtx.lineTo(ear.tx + (ear.tx < 0 ? 1.5 : -1), ear.ty + 4.5);
+        targetCtx.lineTo(ear.ex - 2, -13.5);
+        targetCtx.closePath();
+        targetCtx.fill();
+      });
+    } else if (skin.accessory === 'magma') {
+      // Curved volcanic obsidian horns with glowing ember bases
+      targetCtx.fillStyle = '#1C1917';
+      targetCtx.strokeStyle = '#FB923C';
+      targetCtx.lineWidth = 1.1;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-6, -12);
+      targetCtx.quadraticCurveTo(-12, -22, -5, -24);
+      targetCtx.quadraticCurveTo(-5, -18, 0, -14);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+      targetCtx.beginPath();
+      targetCtx.moveTo(3, -13);
+      targetCtx.quadraticCurveTo(0, -23, 8, -23);
+      targetCtx.quadraticCurveTo(6, -17, 10, -13);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
     }
 
     // Main 3D radial-shaded body
+    targetCtx.save();
+    if (skin.accessory === 'phantom') {
+      targetCtx.globalAlpha = 0.88;
+    }
     const bodyGrad = targetCtx.createRadialGradient(-5, -6, 3, 0, 2, 22);
     bodyGrad.addColorStop(0, skin.top);
     bodyGrad.addColorStop(0.55, skin.mid);
@@ -1462,11 +2175,111 @@
     targetCtx.ellipse(0, 0, 19.5, 15.5, 0, 0, Math.PI * 2);
     targetCtx.fill();
 
-    // Neon rim outline for Neon Pulse
+    // Signature body outlines & surface details
     if (skin.accessory === 'neon') {
       targetCtx.strokeStyle = '#22D3EE';
       targetCtx.lineWidth = 2;
       targetCtx.stroke();
+    } else if (skin.accessory === 'phantom') {
+      targetCtx.strokeStyle = 'rgba(165, 243, 252, 0.85)';
+      targetCtx.lineWidth = 1.6;
+      targetCtx.stroke();
+    } else if (skin.accessory === 'eclipse') {
+      targetCtx.strokeStyle = '#FB923C';
+      targetCtx.shadowColor = '#F97316';
+      targetCtx.shadowBlur = 8;
+      targetCtx.lineWidth = 2.1;
+      targetCtx.stroke();
+      targetCtx.shadowBlur = 0;
+    } else if (skin.accessory === 'seraph') {
+      targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+      targetCtx.lineWidth = 1.4;
+      targetCtx.stroke();
+      // Subtle iridescent crystal facets
+      targetCtx.fillStyle = 'rgba(103, 232, 249, 0.28)';
+      targetCtx.beginPath();
+      targetCtx.moveTo(-9, -6);
+      targetCtx.lineTo(-1, -11);
+      targetCtx.lineTo(3, -1);
+      targetCtx.lineTo(-7, 4);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.fillStyle = 'rgba(244, 114, 182, 0.24)';
+      targetCtx.beginPath();
+      targetCtx.moveTo(-7, 4);
+      targetCtx.lineTo(3, -1);
+      targetCtx.lineTo(7, 9);
+      targetCtx.lineTo(-4, 12);
+      targetCtx.closePath();
+      targetCtx.fill();
+    } else if (skin.accessory === 'magma') {
+      // Glowing incandescent lava fissure cracks across basalt body
+      targetCtx.strokeStyle = '#FB923C';
+      targetCtx.shadowColor = '#F97316';
+      targetCtx.shadowBlur = 6;
+      targetCtx.lineWidth = 1.6;
+      targetCtx.lineCap = 'round';
+      targetCtx.beginPath();
+      targetCtx.moveTo(-14, -4);
+      targetCtx.lineTo(-7, -1);
+      targetCtx.lineTo(-2, 5);
+      targetCtx.lineTo(5, 8);
+      targetCtx.moveTo(-7, -1);
+      targetCtx.lineTo(-4, -9);
+      targetCtx.moveTo(-2, 5);
+      targetCtx.lineTo(-9, 10);
+      targetCtx.stroke();
+      targetCtx.strokeStyle = '#FEF08A';
+      targetCtx.lineWidth = 0.7;
+      targetCtx.stroke();
+      targetCtx.shadowBlur = 0;
+    } else if (skin.accessory === 'wyrm') {
+      // Subtle golden dragon-scale arcs on lower flank
+      targetCtx.strokeStyle = 'rgba(254, 240, 138, 0.48)';
+      targetCtx.lineWidth = 1.1;
+      [
+        [-8, 6],
+        [-2, 8],
+        [4, 7]
+      ].forEach(([sx, sy]) => {
+        targetCtx.beginPath();
+        targetCtx.arc(sx, sy, 3.2, 0.2, Math.PI - 0.2);
+        targetCtx.stroke();
+      });
+    } else if (skin.accessory === 'midas') {
+      // Twinkling 24K gold glints
+      const glint = 0.55 + 0.45 * Math.sin(time * 6);
+      targetCtx.fillStyle = `rgba(255, 255, 255, ${glint.toFixed(2)})`;
+      [
+        [-9, -5, 2.8],
+        [-1, 8, 2.2]
+      ].forEach(([gx, gy, gr]) => {
+        targetCtx.beginPath();
+        targetCtx.moveTo(gx, gy - gr);
+        targetCtx.lineTo(gx + gr * 0.35, gy - gr * 0.35);
+        targetCtx.lineTo(gx + gr, gy);
+        targetCtx.lineTo(gx + gr * 0.35, gy + gr * 0.35);
+        targetCtx.lineTo(gx, gy + gr);
+        targetCtx.lineTo(gx - gr * 0.35, gy + gr * 0.35);
+        targetCtx.lineTo(gx - gr, gy);
+        targetCtx.lineTo(gx - gr * 0.35, gy - gr * 0.35);
+        targetCtx.closePath();
+        targetCtx.fill();
+      });
+    } else if (skin.accessory === 'aviator') {
+      // Vintage dark leather flight cap over upper crown
+      targetCtx.save();
+      targetCtx.beginPath();
+      targetCtx.ellipse(0, 0, 19.5, 15.5, 0, 0, Math.PI * 2);
+      targetCtx.clip();
+      targetCtx.fillStyle = '#451A03';
+      targetCtx.beginPath();
+      targetCtx.ellipse(-4, -10, 17, 9, -0.15, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.strokeStyle = '#92400E';
+      targetCtx.lineWidth = 1.2;
+      targetCtx.stroke();
+      targetCtx.restore();
     }
 
     // Cosmic twinkling starlight inside body
@@ -1485,21 +2298,29 @@
       });
     }
 
-    // Glossy top rim highlight
-    targetCtx.fillStyle = 'rgba(255, 255, 255, 0.32)';
-    targetCtx.beginPath();
-    targetCtx.ellipse(-3, -7.5, 10.5, 4.2, -0.14, 0, Math.PI * 2);
-    targetCtx.fill();
+    // Glossy top rim highlight (softened on dark matte skins)
+    if (skin.accessory !== 'eclipse' && skin.accessory !== 'magma') {
+      targetCtx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+      targetCtx.beginPath();
+      targetCtx.ellipse(-3, -7.5, 10.5, 4.2, -0.14, 0, Math.PI * 2);
+      targetCtx.fill();
+    }
+    targetCtx.restore();
 
-    // Cheek blush (skipped on Cyber Mecha)
-    if (skin.accessory !== 'visor') {
-      targetCtx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+    // Cheek blush (skipped on mechanical, spectral, volcanic, or eclipse skins)
+    if (
+      skin.accessory !== 'visor' &&
+      skin.accessory !== 'phantom' &&
+      skin.accessory !== 'eclipse' &&
+      skin.accessory !== 'magma'
+    ) {
+      targetCtx.fillStyle = skin.accessory === 'kitsune' ? 'rgba(244, 63, 94, 0.45)' : 'rgba(244, 63, 94, 0.25)';
       targetCtx.beginPath();
       targetCtx.ellipse(7, 4.5, 4.5, 2.8, 0, 0, Math.PI * 2);
       targetCtx.fill();
     }
 
-    // Eye OR Cyber Mecha glowing visor
+    // Eye OR Cyber Mecha visor OR Spectral/Eclipse/Magma glowing eyes
     if (skin.accessory === 'visor') {
       targetCtx.fillStyle = '#0F172A';
       targetCtx.beginPath();
@@ -1517,6 +2338,48 @@
       targetCtx.beginPath();
       targetCtx.roundRect(5, -7.4, 5.5, 2.2, 1.1);
       targetCtx.fill();
+    } else if (skin.accessory === 'phantom') {
+      targetCtx.save();
+      targetCtx.shadowColor = '#67E8F9';
+      targetCtx.shadowBlur = 10;
+      targetCtx.fillStyle = '#ECFEFF';
+      targetCtx.beginPath();
+      targetCtx.ellipse(9, -4.2, 5.4, 6.2, -0.08, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.fillStyle = '#06B6D4';
+      targetCtx.beginPath();
+      targetCtx.arc(10.5, -4.2, 2.2, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.restore();
+    } else if (skin.accessory === 'eclipse') {
+      // Glowing solar-gold crescent eye
+      targetCtx.save();
+      targetCtx.shadowColor = '#FACC15';
+      targetCtx.shadowBlur = 10;
+      targetCtx.fillStyle = '#FEF08A';
+      targetCtx.beginPath();
+      targetCtx.arc(9.2, -4.5, 5.6, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.shadowBlur = 0;
+      targetCtx.fillStyle = '#0F172A';
+      targetCtx.beginPath();
+      targetCtx.arc(11.3, -5.2, 4.1, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.restore();
+    } else if (skin.accessory === 'magma') {
+      // Incandescent molten eye
+      targetCtx.save();
+      targetCtx.shadowColor = '#F97316';
+      targetCtx.shadowBlur = 9;
+      targetCtx.fillStyle = '#FEF08A';
+      targetCtx.beginPath();
+      targetCtx.ellipse(9, -4.2, 5.8, 5.4, -0.15, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.fillStyle = '#DC2626';
+      targetCtx.beginPath();
+      targetCtx.arc(10.6, -4.2, 2.4, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.restore();
     } else {
       targetCtx.fillStyle = '#FFFFFF';
       targetCtx.beginPath();
@@ -1559,7 +2422,7 @@
     targetCtx.closePath();
     targetCtx.fill();
 
-    // Foreground crown / bow / halo accessories
+    // Foreground accessories (crowns, goggles, helmets, monocles, whiskers, halos, prism tiara)
     if (skin.accessory === 'crown') {
       targetCtx.save();
       targetCtx.translate(-1, -15);
@@ -1615,6 +2478,179 @@
       targetCtx.ellipse(0, 0, 12.5, 3.8, 0, 0, Math.PI * 2);
       targetCtx.stroke();
       targetCtx.restore();
+    } else if (skin.accessory === 'aviator') {
+      // Brass aviator goggles resting on forehead & leather strap
+      targetCtx.save();
+      targetCtx.strokeStyle = '#451A03';
+      targetCtx.lineWidth = 2.2;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-16, -6);
+      targetCtx.quadraticCurveTo(-5, -13, 10, -11);
+      targetCtx.stroke();
+      targetCtx.translate(5, -12.5);
+      targetCtx.rotate(0.14);
+      targetCtx.fillStyle = '#7DD3FC';
+      targetCtx.strokeStyle = '#FBBF24';
+      targetCtx.lineWidth = 2.1;
+      targetCtx.beginPath();
+      targetCtx.ellipse(-4.5, 0, 4.4, 3.4, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
+      targetCtx.beginPath();
+      targetCtx.ellipse(4.5, 0.2, 4.4, 3.4, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
+      targetCtx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      targetCtx.beginPath();
+      targetCtx.arc(-5.6, -1, 1.2, 0, Math.PI * 2);
+      targetCtx.arc(3.4, -0.8, 1.2, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.restore();
+    } else if (skin.accessory === 'midas') {
+      // Sparkling diamond-rimmed monocle with delicate gold chain
+      targetCtx.save();
+      targetCtx.strokeStyle = '#FEF08A';
+      targetCtx.lineWidth = 1.8;
+      targetCtx.beginPath();
+      targetCtx.arc(8.6, -4.5, 7.2, 0, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.strokeStyle = '#F59E0B';
+      targetCtx.lineWidth = 1;
+      targetCtx.beginPath();
+      targetCtx.moveTo(4.2, 1.2);
+      targetCtx.quadraticCurveTo(2.5, 8, -1, 11);
+      targetCtx.stroke();
+      targetCtx.restore();
+    } else if (skin.accessory === 'samurai') {
+      // Crimson-iron kabuto brow band & golden crescent kuwagata horns
+      targetCtx.save();
+      targetCtx.fillStyle = '#7F1D1D';
+      targetCtx.strokeStyle = '#FACC15';
+      targetCtx.lineWidth = 1.2;
+      targetCtx.beginPath();
+      targetCtx.roundRect(-12, -15.5, 24, 5.2, 2.5);
+      targetCtx.fill();
+      targetCtx.stroke();
+      // Golden crescent moon crest
+      const kGrad = targetCtx.createLinearGradient(2, -26, 12, -12);
+      kGrad.addColorStop(0, '#FEF08A');
+      kGrad.addColorStop(1, '#EAB308');
+      targetCtx.fillStyle = kGrad;
+      targetCtx.beginPath();
+      targetCtx.moveTo(5, -14);
+      targetCtx.quadraticCurveTo(-5, -20, -2, -27);
+      targetCtx.quadraticCurveTo(1, -21, 6, -18);
+      targetCtx.quadraticCurveTo(11, -21, 15, -26);
+      targetCtx.quadraticCurveTo(14, -18, 7, -14);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.restore();
+    } else if (skin.accessory === 'wyrm') {
+      // Flowing golden imperial dragon whisker
+      targetCtx.save();
+      targetCtx.strokeStyle = '#FDE047';
+      targetCtx.lineWidth = 1.6;
+      targetCtx.lineCap = 'round';
+      const wFlex = Math.sin(time * 7) * 1.8;
+      targetCtx.beginPath();
+      targetCtx.moveTo(12, 3);
+      targetCtx.quadraticCurveTo(4, 11 + wFlex, -6, 9 - wFlex);
+      targetCtx.stroke();
+      targetCtx.restore();
+    } else if (skin.accessory === 'valkyrie') {
+      // Silver Valkyrie helm brow & feathered side wing crest
+      targetCtx.save();
+      targetCtx.fillStyle = '#E2E8F0';
+      targetCtx.strokeStyle = '#38BDF8';
+      targetCtx.lineWidth = 1.1;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-11, -11);
+      targetCtx.quadraticCurveTo(2, -17, 13, -10.5);
+      targetCtx.lineTo(10, -7.5);
+      targetCtx.quadraticCurveTo(1, -12.5, -10, -8);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+      // Feathered helm side-wing flaring back
+      targetCtx.fillStyle = '#F8FAFC';
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, -12);
+      targetCtx.quadraticCurveTo(-11, -24, -17, -19);
+      targetCtx.lineTo(-10, -14);
+      targetCtx.lineTo(-15, -12);
+      targetCtx.quadraticCurveTo(-8, -10, -1, -10);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+      targetCtx.restore();
+    } else if (skin.accessory === 'kitsune') {
+      // Crimson shrine cord & tiny golden bell at throat
+      targetCtx.save();
+      targetCtx.strokeStyle = '#E11D48';
+      targetCtx.lineWidth = 2;
+      targetCtx.beginPath();
+      targetCtx.moveTo(4, 11);
+      targetCtx.quadraticCurveTo(9, 13, 13, 9);
+      targetCtx.stroke();
+      targetCtx.fillStyle = '#FACC15';
+      targetCtx.strokeStyle = '#A16207';
+      targetCtx.lineWidth = 0.9;
+      targetCtx.beginPath();
+      targetCtx.arc(10.5, 12.2, 2.8, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
+      targetCtx.restore();
+    } else if (skin.accessory === 'phantom') {
+      // Floating mini spirit wisp orb drifting above head
+      targetCtx.save();
+      const wy = -21 + Math.sin(time * 5.2) * 2;
+      const wx = -5 + Math.cos(time * 3.4) * 2;
+      targetCtx.shadowColor = '#67E8F9';
+      targetCtx.shadowBlur = 10;
+      targetCtx.fillStyle = '#ECFEFF';
+      targetCtx.beginPath();
+      targetCtx.arc(wx, wy, 2.8, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.restore();
+    } else if (skin.accessory === 'seraph') {
+      // Levitating prismatic diamond tiara + 3 orbiting crystal shards
+      targetCtx.save();
+      const bob = Math.sin(time * 4.5) * 1.4;
+      targetCtx.translate(1, -21 + bob);
+      const dGrad = targetCtx.createLinearGradient(-5, -6, 5, 5);
+      dGrad.addColorStop(0, '#FFFFFF');
+      dGrad.addColorStop(0.5, '#67E8F9');
+      dGrad.addColorStop(1, '#F472B6');
+      targetCtx.fillStyle = dGrad;
+      targetCtx.shadowColor = '#67E8F9';
+      targetCtx.shadowBlur = 9;
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, -6.5);
+      targetCtx.lineTo(4.6, 0);
+      targetCtx.lineTo(0, 5);
+      targetCtx.lineTo(-4.6, 0);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.restore();
+
+      // Orbiting iridescent prism shards
+      for (let i = 0; i < 3; i++) {
+        const ang = time * 2.6 + (i * Math.PI * 2) / 3;
+        const ox = Math.cos(ang) * 24;
+        const oy = Math.sin(ang) * 17;
+        targetCtx.save();
+        targetCtx.translate(ox, oy);
+        targetCtx.rotate(ang);
+        targetCtx.fillStyle = i === 0 ? '#67E8F9' : i === 1 ? '#F5D0FE' : '#FEF08A';
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, -2.8);
+        targetCtx.lineTo(2, 0);
+        targetCtx.lineTo(0, 2.8);
+        targetCtx.lineTo(-2, 0);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.restore();
+      }
     }
 
     // Animated feathered wing
@@ -1633,6 +2669,15 @@
     targetCtx.beginPath();
     targetCtx.ellipse(0, 0, 10, 6.2, -0.1, 0, Math.PI * 2);
     targetCtx.fill();
+    if (skin.accessory === 'eclipse' || skin.accessory === 'magma') {
+      targetCtx.strokeStyle = '#FB923C';
+      targetCtx.lineWidth = 1.1;
+      targetCtx.stroke();
+    } else if (skin.accessory === 'seraph') {
+      targetCtx.strokeStyle = '#FFFFFF';
+      targetCtx.lineWidth = 1.1;
+      targetCtx.stroke();
+    }
     targetCtx.restore();
 
     targetCtx.restore();
@@ -1951,13 +2996,35 @@
       return;
     }
 
-    BIRD_SKINS.forEach((skin) => {
+    const ctxData = getAchievementContext();
+    const shopSkins = BIRD_SKINS.filter((s) => !s.achievementId);
+    const achSkins = BIRD_SKINS.filter((s) => Boolean(s.achievementId));
+
+    const appendSectionHeader = (titleText, countText) => {
+      const hdr = document.createElement('div');
+      hdr.className = 'shop-section-header';
+      const titleEl = document.createElement('span');
+      titleEl.className = 'shop-section-title';
+      titleEl.textContent = titleText;
+      const countEl = document.createElement('span');
+      countEl.className = 'shop-section-count tabular';
+      countEl.textContent = countText;
+      hdr.appendChild(titleEl);
+      hdr.appendChild(countEl);
+      shopGrid.appendChild(hdr);
+    };
+
+    const appendSkinCard = (skin) => {
+      const isAchSkin = Boolean(skin.achievementId);
+      const linkedAch = isAchSkin ? ACH_BY_ID[skin.achievementId] : null;
       const owned = unlockedSkins.has(skin.id);
       const equipped = equippedSkinId === skin.id;
-      const canBuy = !owned && totalCoins >= skin.price;
+      const canBuy = !isAchSkin && !owned && totalCoins >= skin.price;
 
       const card = document.createElement('div');
-      card.className = `skin-card${equipped ? ' equipped' : ''}${canBuy ? ' can-buy' : ''}`;
+      card.className = `skin-card${equipped ? ' equipped' : ''}${canBuy ? ' can-buy' : ''}${
+        isAchSkin ? ` is-ach-skin${owned ? ' is-ach-unlocked' : ' is-ach-locked'}` : ''
+      }`;
       card.setAttribute('role', 'listitem');
 
       const tierTag = document.createElement('span');
@@ -1971,13 +3038,20 @@
       preview.height = 62 * dpr;
       const pctx = preview.getContext('2d');
       pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawBirdSprite(pctx, skin, { x: 40, y: 36, rotation: -0.08, wingPhase: 0.5, scale: 1.02, time: 0.4 });
+      drawBirdSprite(pctx, skin, { x: 40, y: 36, rotation: -0.08, wingPhase: 0.5, scale: 1.0, time: 0.4 });
       card.appendChild(preview);
 
       const title = document.createElement('div');
       title.className = 'skin-name';
       title.textContent = skin.name;
       card.appendChild(title);
+
+      if (linkedAch) {
+        const hint = document.createElement('div');
+        hint.className = 'skin-unlock-hint';
+        hint.textContent = owned ? `✦ ${linkedAch.name}` : `Feat: ${linkedAch.name}`;
+        card.appendChild(hint);
+      }
 
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1994,6 +3068,14 @@
           audio.swoosh();
           renderShopGrid();
           updateHudIcons();
+        });
+      } else if (isAchSkin && linkedAch) {
+        const prog = linkedAch.progress(ctxData);
+        btn.className = 'skin-action-btn is-feat-lock';
+        btn.textContent = `🏆 ${prog.label}`;
+        btn.title = `${linkedAch.name}: ${linkedAch.desc}`;
+        btn.addEventListener('click', () => {
+          openAchievements({ tab: 'skins', highlightId: linkedAch.id });
         });
       } else if (canBuy) {
         btn.className = 'skin-action-btn is-buy';
@@ -2019,40 +3101,101 @@
 
       card.appendChild(btn);
       shopGrid.appendChild(card);
-    });
+    };
+
+    const shopOwnedCount = shopSkins.filter((s) => unlockedSkins.has(s.id)).length;
+    const achOwnedCount = achSkins.filter((s) => unlockedSkins.has(s.id)).length;
+
+    appendSectionHeader('Shop Birds', `${shopOwnedCount} / ${shopSkins.length}`);
+    shopSkins.forEach(appendSkinCard);
+
+    appendSectionHeader('Achievement Birds', `${achOwnedCount} / ${achSkins.length}`);
+    achSkins.forEach(appendSkinCard);
+  }
+
+  function setAchTab(nextTab) {
+    if (achTab === nextTab) return;
+    achTab = nextTab;
+    if (achTab === 'sanctuary') unseenSanctuaryAch = false;
+    else unseenSkinAch = false;
+    hasUnseenAchievements = unseenSanctuaryAch || unseenSkinAch;
+    if (!hasUnseenAchievements) safeSet(STORAGE_KEY_ACH_UNSEEN, '0');
+    audio.swoosh();
+    renderAchievementsList();
+    updateHudIcons();
   }
 
   function renderAchievementsList() {
     const ctxData = getAchievementContext();
-    const count = unlockedAchievements.size;
-    const total = ACHIEVEMENTS.length;
-    const pct = Math.round((count / total) * 100);
+    const isSkinsTab = achTab === 'skins';
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    achProgress.textContent = `${count} / ${total} Pillar & Nest Upgrades`;
-    achTierPill.textContent = count === total ? 'MAX Sanctuary' : `Nest Lv. ${count}`;
-    achOverviewFill.style.width = `${pct}%`;
-    achOverviewMeta.textContent =
-      count === total
-        ? 'Your starting sanctuary is completely maxed out!'
-        : `Every feat permanently builds onto your starting pillar & nest • ${stats.totalPipes.toLocaleString()} pipes cleared`;
+    if (tabAchSanctuary && tabAchSkins) {
+      tabAchSanctuary.classList.toggle('is-active', !isSkinsTab);
+      tabAchSanctuary.setAttribute('aria-selected', String(!isSkinsTab));
+      tabAchSkins.classList.toggle('is-active', isSkinsTab);
+      tabAchSkins.setAttribute('aria-selected', String(isSkinsTab));
+    }
+
+    const sanctuaryCount = SANCTUARY_ACHIEVEMENTS.filter((a) => unlockedAchievements.has(a.id)).length;
+    const skinAchCount = SKIN_ACHIEVEMENTS.filter((a) => unlockedAchievements.has(a.id)).length;
+    const listItems = isSkinsTab ? SKIN_ACHIEVEMENTS : SANCTUARY_ACHIEVEMENTS;
+    const activeCount = isSkinsTab ? skinAchCount : sanctuaryCount;
+    const activeTotal = listItems.length;
+    const pct = Math.round((activeCount / activeTotal) * 100);
+
+    if (isSkinsTab) {
+      achProgress.textContent = `${skinAchCount} / ${SKIN_ACHIEVEMENTS.length} Exclusive Bird Skins Earned`;
+      achTierPill.textContent = skinAchCount === SKIN_ACHIEVEMENTS.length ? 'ALL 10 Earned' : `${skinAchCount} / 10 Skins`;
+      achOverviewFill.style.width = `${pct}%`;
+      achOverviewMeta.textContent =
+        skinAchCount === SKIN_ACHIEVEMENTS.length
+          ? 'Every exclusive achievement bird skin is unlocked!'
+          : `Complete feats to unlock 10 exclusive bird skins • ${stats.totalPipes.toLocaleString()} pipes cleared`;
+    } else {
+      achProgress.textContent = `${sanctuaryCount} / ${SANCTUARY_ACHIEVEMENTS.length} Pillar & Nest Upgrades`;
+      achTierPill.textContent = sanctuaryCount === SANCTUARY_ACHIEVEMENTS.length ? 'MAX Sanctuary' : `Nest Lv. ${sanctuaryCount}`;
+      achOverviewFill.style.width = `${pct}%`;
+      achOverviewMeta.textContent =
+        sanctuaryCount === SANCTUARY_ACHIEVEMENTS.length
+          ? 'Your starting sanctuary is completely maxed out!'
+          : `Every feat permanently builds onto your starting pillar & nest • ${stats.totalPipes.toLocaleString()} pipes cleared`;
+    }
 
     achList.innerHTML = '';
 
-    // Show unlocked ones or sort by progression order so the journey reads naturally
-    ACHIEVEMENTS.forEach((ach) => {
+    listItems.forEach((ach) => {
       const unlocked = unlockedAchievements.has(ach.id);
       const prog = ach.progress(ctxData);
       const fillPct = unlocked ? 100 : Math.min(100, Math.round((prog.current / Math.max(1, prog.target)) * 100));
+      const skinReward = ach.unlocksSkin ? SKIN_BY_ID[ach.unlocksSkin] : null;
 
       const card = document.createElement('div');
-      card.className = `ach-card${unlocked ? ` unlocked tier-${ach.tier}-card` : ''}`;
+      card.className = `ach-card${unlocked ? ` unlocked tier-${ach.tier}-card` : ''}${
+        highlightedAchId === ach.id ? ' is-highlighted' : ''
+      }`;
+      card.dataset.achId = ach.id;
       card.setAttribute('role', 'listitem');
 
-      const icon = document.createElement('div');
-      icon.className = 'ach-icon-badge';
-      icon.textContent = ach.icon;
-      icon.setAttribute('aria-hidden', 'true');
-      card.appendChild(icon);
+      if (skinReward) {
+        const badgeWrap = document.createElement('div');
+        badgeWrap.className = 'ach-skin-badge';
+        const preview = document.createElement('canvas');
+        preview.className = 'ach-skin-preview';
+        preview.width = 52 * dpr;
+        preview.height = 44 * dpr;
+        const pctx = preview.getContext('2d');
+        pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawBirdSprite(pctx, skinReward, { x: 25, y: 24, rotation: -0.06, wingPhase: 0.5, scale: 0.68, time: 0.4 });
+        badgeWrap.appendChild(preview);
+        card.appendChild(badgeWrap);
+      } else {
+        const icon = document.createElement('div');
+        icon.className = 'ach-icon-badge';
+        icon.textContent = ach.icon;
+        icon.setAttribute('aria-hidden', 'true');
+        card.appendChild(icon);
+      }
 
       const content = document.createElement('div');
       content.className = 'ach-content';
@@ -2067,7 +3210,7 @@
 
       const badge = document.createElement('span');
       badge.className = `ach-badge-pill tier-${ach.tier}`;
-      badge.textContent = unlocked ? '✓ Built' : `+${ach.reward} 🪙`;
+      badge.textContent = unlocked ? (skinReward ? '✓ Unlocked' : '✓ Built') : `+${ach.reward} 🪙`;
       topRow.appendChild(badge);
       content.appendChild(topRow);
 
@@ -2076,10 +3219,41 @@
       desc.textContent = ach.desc;
       content.appendChild(desc);
 
-      const visTag = document.createElement('div');
-      visTag.className = 'ach-visual-tag';
-      visTag.textContent = `${unlocked ? '✦ Active:' : '✧ Builds:'} ${ach.visualLabel}`;
-      content.appendChild(visTag);
+      if (skinReward) {
+        const footer = document.createElement('div');
+        footer.className = 'ach-skin-footer';
+
+        const visTag = document.createElement('div');
+        visTag.className = 'ach-visual-tag';
+        visTag.textContent = unlocked ? `✦ Skin: ${skinReward.name}` : `✧ Unlocks: ${skinReward.name}`;
+        footer.appendChild(visTag);
+
+        if (unlocked && unlockedSkins.has(skinReward.id)) {
+          const isEq = equippedSkinId === skinReward.id;
+          const eqBtn = document.createElement('button');
+          eqBtn.type = 'button';
+          eqBtn.className = `ach-equip-btn${isEq ? ' is-equipped' : ''}`;
+          eqBtn.textContent = isEq ? '✓ Equipped' : 'Equip';
+          eqBtn.disabled = isEq;
+          if (!isEq) {
+            eqBtn.addEventListener('click', () => {
+              equippedSkinId = skinReward.id;
+              safeSet(STORAGE_KEY_SKIN_ID, equippedSkinId);
+              audio.swoosh();
+              renderAchievementsList();
+              updateHudIcons();
+            });
+          }
+          footer.appendChild(eqBtn);
+        }
+
+        content.appendChild(footer);
+      } else {
+        const visTag = document.createElement('div');
+        visTag.className = 'ach-visual-tag';
+        visTag.textContent = `${unlocked ? '✦ Active:' : '✧ Builds:'} ${ach.visualLabel}`;
+        content.appendChild(visTag);
+      }
 
       const progRow = document.createElement('div');
       progRow.className = 'ach-progress-row';
@@ -2103,28 +3277,47 @@
     });
   }
 
-  function openAchievements() {
-    if (achOpen) return;
+  function openAchievements(opts = {}) {
+    const { tab = null, highlightId = null } = opts;
+    if (tab === 'sanctuary' || tab === 'skins') {
+      achTab = tab;
+    } else if (unseenSkinAch && !unseenSanctuaryAch) {
+      achTab = 'skins';
+    }
+    highlightedAchId = highlightId;
+
     if (shopOpen) {
       shopOpen = false;
       shopOverlay.hidden = true;
     }
-    if (state === 'playing') {
+    if (!achOpen && state === 'playing') {
       state = 'paused';
       pausedByModal = true;
     }
     achOpen = true;
-    hasUnseenAchievements = false;
-    safeSet(STORAGE_KEY_ACH_UNSEEN, '0');
+    if (achTab === 'sanctuary') unseenSanctuaryAch = false;
+    else unseenSkinAch = false;
+    hasUnseenAchievements = unseenSanctuaryAch || unseenSkinAch;
+    if (!hasUnseenAchievements) safeSet(STORAGE_KEY_ACH_UNSEEN, '0');
     audio.swoosh();
     renderAchievementsList();
     updateHudIcons();
     achOverlay.hidden = false;
+
+    if (highlightId) {
+      requestAnimationFrame(() => {
+        const targetCard = achList.querySelector(`[data-ach-id="${highlightId}"]`);
+        if (targetCard) {
+          targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    }
   }
 
   function closeAchievements() {
     if (!achOpen) return;
     achOpen = false;
+    highlightedAchId = null;
     achOverlay.hidden = true;
     if (pausedByModal && state === 'paused' && !shopOpen) {
       pausedByModal = false;
@@ -2167,6 +3360,9 @@
     displayScore = 0;
     runCoins = 0;
     runStarCoins = 0;
+    runCoinStreak = 0;
+    runCenterStreak = 0;
+    runCountedFlight10 = false;
     pipeCount = 0;
     isNewBest = false;
     runUnlockedAchievements = [];
@@ -2284,22 +3480,24 @@
   function addCoins(amount, x, y, isStar = false) {
     totalCoins += amount;
     runCoins += amount;
+    runCoinStreak += 1;
     safeSet(STORAGE_KEY_COINS, totalCoins);
 
-    let statsChanged = false;
+    stats.totalCoinsEarned += amount;
+    if (runCoinStreak > stats.bestCoinStreak) {
+      stats.bestCoinStreak = runCoinStreak;
+    }
     if (isStar) {
       runStarCoins += 1;
       stats.totalStarCoins += 1;
       if (runStarCoins > stats.bestRunStarCoins) {
         stats.bestRunStarCoins = runStarCoins;
       }
-      statsChanged = true;
     }
     if (runCoins > stats.bestRunCoins) {
       stats.bestRunCoins = runCoins;
-      statsChanged = true;
     }
-    if (statsChanged) saveStats();
+    saveStats();
 
     audio.coin(isStar);
     spawnCoinBurst(x, y, isStar);
@@ -2606,34 +3804,17 @@
           continue;
         }
 
+        if (!c.missed && c.x < bird.x - 64) {
+          c.missed = true;
+          runCoinStreak = 0;
+        }
+
         if (c.x < -30) coins.splice(i, 1);
       }
 
       for (let i = pipes.length - 1; i >= 0; i--) {
         const pipe = pipes[i];
         pipe.x -= PIPE_SPEED * dt;
-
-        if (!pipe.scored && pipe.x + PIPE_WIDTH / 2 < bird.x) {
-          pipe.scored = true;
-          score += 1;
-          scorePop = 1;
-          stats.totalPipes += 1;
-          const activeThemeKey = THEME_ORDER[themeIndex];
-          if (score > (stats.themeBest[activeThemeKey] || 0)) {
-            stats.themeBest[activeThemeKey] = score;
-          }
-          saveStats();
-          if (score > bestScore) {
-            bestScore = score;
-            isNewBest = true;
-            safeSet(STORAGE_KEY_BEST, bestScore);
-            hudBestVal.textContent = String(bestScore);
-          }
-          audio.score();
-          spawnScoreBurst(bird.x + 10, bird.y - 12);
-          floatTexts.push({ x: bird.x + 8, y: bird.y - 30, text: '+1', color: '#FFFFFF', life: 0.65, maxLife: 0.65 });
-          evaluateAchievements();
-        }
 
         const bottomY = pipe.topH + PIPE_GAP;
         const hitTop =
@@ -2662,6 +3843,80 @@
         if (hitTop || hitBottom) {
           triggerHit(false);
           return;
+        }
+
+        // Measure minimum pipe-edge clearance while horizontally inside the pipe for Close Call tracking
+        if (
+          bird.x + BIRD_RADIUS >= pipe.x - PIPE_CAP_OVERHANG &&
+          bird.x - BIRD_RADIUS <= pipe.x + PIPE_WIDTH + PIPE_CAP_OVERHANG
+        ) {
+          const topClear = bird.y - BIRD_RADIUS - pipe.topH;
+          const botClear = bottomY - (bird.y + BIRD_RADIUS);
+          const clearance = Math.min(topClear, botClear);
+          if (pipe.minClearance === undefined || clearance < pipe.minClearance) {
+            pipe.minClearance = clearance;
+          }
+        } else if (!pipe.closeChecked && pipe.scored && pipe.x + PIPE_WIDTH + PIPE_CAP_OVERHANG < bird.x - BIRD_RADIUS) {
+          pipe.closeChecked = true;
+          if (pipe.minClearance !== undefined && pipe.minClearance >= 0 && pipe.minClearance <= 16) {
+            stats.totalCloseCalls += 1;
+            saveStats();
+            floatTexts.push({
+              x: bird.x - 4,
+              y: bird.y - 44,
+              text: 'CLOSE!',
+              color: '#67E8F9',
+              life: 0.72,
+              maxLife: 0.72
+            });
+            evaluateAchievements();
+          }
+        }
+
+        if (!pipe.scored && pipe.x + PIPE_WIDTH / 2 < bird.x) {
+          pipe.scored = true;
+          score += 1;
+          scorePop = 1;
+          stats.totalPipes += 1;
+
+          if (score >= 10 && !runCountedFlight10) {
+            runCountedFlight10 = true;
+            stats.flightsOver10 += 1;
+          }
+
+          const gapCenterY = pipe.topH + PIPE_GAP / 2;
+          const isCenterPass = Math.abs(bird.y - gapCenterY) <= 32;
+          if (isCenterPass) {
+            runCenterStreak += 1;
+            if (runCenterStreak > stats.bestCenterStreak) {
+              stats.bestCenterStreak = runCenterStreak;
+            }
+          } else {
+            runCenterStreak = 0;
+          }
+
+          const activeThemeKey = THEME_ORDER[themeIndex];
+          if (score > (stats.themeBest[activeThemeKey] || 0)) {
+            stats.themeBest[activeThemeKey] = score;
+          }
+          saveStats();
+          if (score > bestScore) {
+            bestScore = score;
+            isNewBest = true;
+            safeSet(STORAGE_KEY_BEST, bestScore);
+            hudBestVal.textContent = String(bestScore);
+          }
+          audio.score();
+          spawnScoreBurst(bird.x + 10, bird.y - 12);
+          floatTexts.push({
+            x: bird.x + 8,
+            y: bird.y - 30,
+            text: isCenterPass && runCenterStreak >= 3 ? '+1 ✦' : '+1',
+            color: isCenterPass && runCenterStreak >= 3 ? '#7DD3FC' : '#FFFFFF',
+            life: 0.65,
+            maxLife: 0.65
+          });
+          evaluateAchievements();
         }
 
         if (pipe.x + PIPE_WIDTH + PIPE_CAP_OVERHANG < -20) {
@@ -4495,20 +5750,75 @@
     if (trail.length < 2 || state !== 'playing') return;
     const skin = getSkin();
     ctx.save();
+    ctx.lineCap = 'round';
     for (let i = 1; i < trail.length; i++) {
       const t = i / trail.length;
+      const p0 = trail[i - 1];
+      const p1 = trail[i];
+      ctx.globalAlpha = 1;
+
       if (skin.trail === 'rainbow') {
         const hue = (elapsed * 180 + i * 16) % 360;
         ctx.strokeStyle = `hsla(${hue}, 92%, 72%, ${(t * 0.72).toFixed(2)})`;
+        ctx.lineWidth = t * 10.5;
+      } else if (skin.trail === 'prism') {
+        const hue = (elapsed * 220 + i * 22) % 360;
+        ctx.strokeStyle = `hsla(${hue}, 96%, 80%, ${(t * 0.78).toFixed(2)})`;
+        ctx.lineWidth = t * 12;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(t * 0.65).toFixed(2)})`;
+        ctx.lineWidth = t * 4.5;
+      } else if (skin.trail === 'gold_shimmer') {
+        const lum = 62 + Math.sin(elapsed * 12 + i * 0.8) * 18;
+        ctx.strokeStyle = `hsla(46, 98%, ${lum.toFixed(0)}%, ${(t * 0.72).toFixed(2)})`;
+        ctx.lineWidth = t * 10.5;
+      } else if (skin.trail === 'spectral') {
+        const hue = 186 + (1 - t) * 78;
+        const drift = Math.sin(elapsed * 10 + i * 0.7) * (1 - t) * 4;
+        ctx.strokeStyle = `hsla(${hue.toFixed(0)}, 90%, 72%, ${(t * 0.66).toFixed(2)})`;
+        ctx.lineWidth = t * 11;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y + drift);
+        ctx.lineTo(p1.x, p1.y + drift);
+        ctx.stroke();
+        continue;
+      } else if (skin.trail === 'eclipse') {
+        ctx.strokeStyle = `rgba(249, 115, 22, ${(t * 0.76).toFixed(2)})`;
+        ctx.lineWidth = t * 12.5;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(15, 23, 42, ${(t * 0.72).toFixed(2)})`;
+        ctx.lineWidth = t * 5.8;
+      } else if (skin.trail === 'lightning') {
+        const jitter = Math.sin(elapsed * 32 + i * 3.1) * (1 - t) * 5.5;
+        ctx.strokeStyle = i % 3 === 0 ? `rgba(254, 240, 138, ${(t * 0.85).toFixed(2)})` : `rgba(56, 189, 248, ${(t * 0.78).toFixed(2)})`;
+        ctx.lineWidth = t * 8.5;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y + jitter * 0.6);
+        ctx.lineTo(p1.x, p1.y - jitter * 0.6);
+        ctx.stroke();
+        continue;
+      } else if (skin.trail === 'sakura') {
+        ctx.strokeStyle = i % 2 === 0 ? `rgba(251, 207, 232, ${(t * 0.74).toFixed(2)})` : `rgba(244, 114, 182, ${(t * 0.62).toFixed(2)})`;
+        ctx.lineWidth = t * 10;
+      } else if (skin.trail === 'magma') {
+        const hue = 12 + t * 34;
+        ctx.strokeStyle = `hsla(${hue.toFixed(0)}, 95%, ${(46 + t * 18).toFixed(0)}%, ${(t * 0.78).toFixed(2)})`;
+        ctx.lineWidth = t * 11.5;
       } else {
         ctx.strokeStyle = skin.trail;
         ctx.globalAlpha = t * 0.62;
+        ctx.lineWidth = t * 10.5;
       }
-      ctx.lineWidth = t * 10.5;
-      ctx.lineCap = 'round';
+
       ctx.beginPath();
-      ctx.moveTo(trail[i - 1].x, trail[i - 1].y);
-      ctx.lineTo(trail[i].x, trail[i].y);
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
       ctx.stroke();
     }
     ctx.restore();
@@ -4572,7 +5882,8 @@
   function drawReadyOverlay() {
     if (state !== 'ready') return;
     const bob = Math.sin(elapsed * 3.1) * 4;
-    const achCount = unlockedAchievements.size;
+    const sanctuaryCount = SANCTUARY_ACHIEVEMENTS.filter((a) => unlockedAchievements.has(a.id)).length;
+    const allComplete = unlockedAchievements.size === ACHIEVEMENTS.length;
 
     ctx.save();
     ctx.textAlign = 'center';
@@ -4588,10 +5899,9 @@
     ctx.fillText('FLAPPY BIRD', W / 2, 148 + bob);
 
     ctx.font = '700 12.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-    const subText =
-      achCount === ACHIEVEMENTS.length
-        ? '★ Sanctuary Maxed • Living Legend ★'
-        : `Sanctuary Lv. ${achCount} / ${ACHIEVEMENTS.length}  •  Build your nest`;
+    const subText = allComplete
+      ? '★ All 30 Feats Complete • Living Legend ★'
+      : `Sanctuary Lv. ${sanctuaryCount} / ${SANCTUARY_ACHIEVEMENTS.length}  •  Birds ${unlockedSkins.size} / ${BIRD_SKINS.length}`;
     const subW = Math.min(W - 36, ctx.measureText(subText).width + 28);
     const subY = 188 + bob;
     ctx.shadowBlur = 0;
@@ -4814,8 +6124,10 @@
     ctx.fillText(`+${runCoins} Coins Collected   •   Bank: ${totalCoins}`, W / 2, cardY + 222);
 
     if (hasRunAch) {
-      ctx.fillStyle = 'rgba(52, 211, 153, 0.18)';
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+      const unlockedSkinsThisRun = runUnlockedAchievements.filter((a) => Boolean(a.unlocksSkin));
+      const isSkinHighlight = unlockedSkinsThisRun.length > 0;
+      ctx.fillStyle = isSkinHighlight ? 'rgba(56, 189, 248, 0.18)' : 'rgba(52, 211, 153, 0.18)';
+      ctx.strokeStyle = isSkinHighlight ? 'rgba(103, 232, 249, 0.5)' : 'rgba(52, 211, 153, 0.45)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.roundRect(cardX + 22, cardY + 239, cardW - 44, 24, 12);
@@ -4823,11 +6135,22 @@
       ctx.stroke();
 
       ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-      ctx.fillStyle = '#A7F3D0';
-      const label =
-        runUnlockedAchievements.length === 1
-          ? `✦ Nest Upgrade: ${runUnlockedAchievements[0].name}!`
-          : `✦ ${runUnlockedAchievements.length} New Sanctuary Upgrades Built!`;
+      ctx.fillStyle = isSkinHighlight ? '#BAE6FD' : '#A7F3D0';
+      let label;
+      if (runUnlockedAchievements.length === 1) {
+        const only = runUnlockedAchievements[0];
+        if (only.unlocksSkin && SKIN_BY_ID[only.unlocksSkin]) {
+          label = `✦ New Bird Skin: ${SKIN_BY_ID[only.unlocksSkin].name}!`;
+        } else {
+          label = `✦ Nest Upgrade: ${only.name}!`;
+        }
+      } else if (unlockedSkinsThisRun.length > 0) {
+        label = `✦ ${runUnlockedAchievements.length} Feats & ${unlockedSkinsThisRun.length} New Skin${
+          unlockedSkinsThisRun.length > 1 ? 's' : ''
+        } Unlocked!`;
+      } else {
+        label = `✦ ${runUnlockedAchievements.length} New Sanctuary Upgrades Built!`;
+      }
       ctx.fillText(label, W / 2, cardY + 251.5);
     }
 
@@ -5018,6 +6341,18 @@
     e.stopPropagation();
     closeAchievements();
   });
+  if (tabAchSanctuary) {
+    tabAchSanctuary.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setAchTab('sanctuary');
+    });
+  }
+  if (tabAchSkins) {
+    tabAchSkins.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setAchTab('skins');
+    });
+  }
 
   btnShop.addEventListener('click', (e) => {
     e.stopPropagation();
