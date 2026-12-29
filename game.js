@@ -1484,6 +1484,7 @@
     bird = { x: W * 0.28, y: NEST_PERCH_Y, vy: 0, rotation: 0, wingPhase: 0, flapBoost: 0 };
     if (playSwoosh) audio.swoosh();
     updateHudIcons();
+    applyPendingUpdateIfSafe();
   }
 
   function spawnTakeoffBurst(x, y) {
@@ -3704,11 +3705,78 @@
     togglePause();
   });
 
+  // Flight-safe automatic update detection (works on both Cloud Run & GitHub Pages)
+  let loadedBuildFingerprint = null;
+  let pendingAppUpdate = false;
+  let lastUpdateCheckAt = 0;
+
+  function hashText(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  async function fetchBuildFingerprint() {
+    if (!window.fetch || !/^https?:$/.test(window.location.protocol)) return null;
+    try {
+      const assets = ['./index.html', './style.css', './game.js'];
+      const responses = await Promise.all(assets.map((url) => fetch(url, { cache: 'no-cache' })));
+      if (responses.some((r) => !r.ok)) return null;
+      const bodies = await Promise.all(responses.map((r) => r.text()));
+      return bodies.map(hashText).join('-');
+    } catch {
+      return null;
+    }
+  }
+
+  function applyPendingUpdateIfSafe() {
+    if (!pendingAppUpdate) return;
+    if (state !== 'ready' || isModalOpen()) return;
+    pendingAppUpdate = false;
+    window.location.reload();
+  }
+
+  async function checkForAppUpdate(force = false) {
+    const now = Date.now();
+    if (!force && now - lastUpdateCheckAt < 12000) return;
+    lastUpdateCheckAt = now;
+
+    const latest = await fetchBuildFingerprint();
+    if (!latest) return;
+    if (loadedBuildFingerprint === null) {
+      loadedBuildFingerprint = latest;
+      return;
+    }
+    if (latest !== loadedBuildFingerprint) {
+      pendingAppUpdate = true;
+      applyPendingUpdateIfSafe();
+    }
+  }
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && state === 'playing') {
       togglePause();
+    } else if (!document.hidden) {
+      checkForAppUpdate();
     }
   });
+
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) checkForAppUpdate(true);
+  });
+
+  window.addEventListener('focus', () => {
+    checkForAppUpdate();
+  });
+
+  setInterval(() => {
+    if (!document.hidden && state === 'ready') {
+      checkForAppUpdate();
+    }
+  }, 60000);
 
   // Retroactively unlock any achievements already earned by saved high scores / skins
   evaluateAchievements({ silent: true });
@@ -3723,5 +3791,6 @@
   }
 
   resetToReady(false);
+  checkForAppUpdate(true);
   requestAnimationFrame(loop);
 })();
