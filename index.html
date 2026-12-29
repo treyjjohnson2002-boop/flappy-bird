@@ -25,7 +25,7 @@
 
       <header class="floating-hud" aria-label="Game controls">
         <div class="hud-stats">
-          <div class="hud-pill hud-stat-pill" id="hud-best-pill" aria-label="Best score">
+          <button class="hud-pill hud-stat-pill hud-best-btn" id="hud-best-pill" type="button" title="Open Sanctuary Achievements (A)" aria-label="Best score and achievements">
             <svg class="hud-svg icon-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
               <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
@@ -35,7 +35,7 @@
               <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
             </svg>
             <span id="hud-best-val" class="tabular">0</span>
-          </div>
+          </button>
 
           <button id="hud-coin-pill" class="hud-pill hud-stat-pill hud-coin-btn" type="button" title="Open Skin Shop" aria-label="Coins balance, tap to open skin shop">
             <span class="coin-emblem" aria-hidden="true"></span>
@@ -44,6 +44,14 @@
         </div>
 
         <div class="hud-actions">
+          <button id="btn-achievements" class="hud-btn hud-ach-btn" type="button" title="Sanctuary Achievements (A)" aria-label="Open Sanctuary Achievements">
+            <svg class="hud-svg icon-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="6"/>
+              <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+            </svg>
+            <span id="ach-badge" class="shop-badge ach-badge" hidden aria-hidden="true"></span>
+          </button>
+
           <button id="btn-shop" class="hud-btn hud-shop-btn" type="button" title="Open Skin Shop (S)" aria-label="Open Skin Shop">
             <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
@@ -76,6 +84,51 @@
           </button>
         </div>
       </header>
+
+      <!-- Non-blocking Achievement Unlock Toast -->
+      <div id="ach-toast" class="ach-toast" role="status" aria-live="polite" hidden>
+        <div class="ach-toast-icon" id="ach-toast-icon" aria-hidden="true">★</div>
+        <div class="ach-toast-body">
+          <div class="ach-toast-kicker">SANCTUARY UPGRADE UNLOCKED</div>
+          <div class="ach-toast-title" id="ach-toast-title">Meadow Perch</div>
+          <div class="ach-toast-sub" id="ach-toast-sub">Wildflowers added to your nest</div>
+        </div>
+        <div class="ach-toast-reward" id="ach-toast-reward">
+          <span class="coin-emblem" aria-hidden="true"></span>
+          <span id="ach-toast-coins" class="tabular">+5</span>
+        </div>
+      </div>
+
+      <!-- Modern iOS Frosted Glass Achievements & Sanctuary Sheet -->
+      <section id="ach-overlay" class="shop-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ach-title">
+        <div class="shop-backdrop" id="ach-backdrop"></div>
+        <div class="shop-sheet ach-sheet" id="ach-sheet">
+          <div class="shop-handle" aria-hidden="true"></div>
+          <div class="shop-header">
+            <div>
+              <h2 id="ach-title">Sanctuary &amp; Feats</h2>
+              <p class="shop-subtitle" id="ach-progress">0 / 12 Pillar &amp; Nest Upgrades</p>
+            </div>
+            <div class="shop-header-right">
+              <div class="ach-summary-pill" id="ach-tier-pill">Nest Lv. 0</div>
+              <button id="btn-ach-close" class="shop-close-btn" type="button" aria-label="Close achievements">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="ach-overview-bar" aria-label="Overall sanctuary progress">
+            <div class="ach-overview-track">
+              <div class="ach-overview-fill" id="ach-overview-fill" style="width: 0%"></div>
+            </div>
+            <div class="ach-overview-meta" id="ach-overview-meta">Every feat permanently upgrades your starting pillar &amp; nest</div>
+          </div>
+
+          <div class="ach-list" id="ach-list" role="list"></div>
+        </div>
+      </section>
 
       <!-- Modern iOS Frosted Glass Skin Shop Sheet -->
       <section id="shop-overlay" class="shop-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="shop-title">

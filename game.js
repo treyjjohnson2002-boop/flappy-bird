@@ -40,12 +40,17 @@
   const PIPE_GAP = 162;
   const PIPE_SPAWN_INTERVAL = 1.46;
   const BIRD_RADIUS = 15.5;
+  const PILLAR_TOP_Y = PLAY_H - 252;
+  const NEST_PERCH_Y = PILLAR_TOP_Y - 28;
 
   const STORAGE_KEY_BEST = 'flappy_modern_best_v2';
   const STORAGE_KEY_THEME = 'flappy_modern_theme_v2';
   const STORAGE_KEY_COINS = 'flappy_modern_coins_v1';
   const STORAGE_KEY_UNLOCKED = 'flappy_modern_unlocked_v1';
   const STORAGE_KEY_SKIN_ID = 'flappy_modern_skin_id_v1';
+  const STORAGE_KEY_ACHIEVEMENTS = 'flappy_modern_achievements_v1';
+  const STORAGE_KEY_STATS = 'flappy_modern_stats_v1';
+  const STORAGE_KEY_ACH_UNSEEN = 'flappy_modern_ach_unseen_v1';
 
   // 10 distinct cosmetic skins with unique accessories, palettes, and flight trails
   const BIRD_SKINS = [
@@ -218,6 +223,175 @@
       trail: 'rainbow',
       glow: 'rgba(192, 132, 252, 0.65)',
       accessory: 'halo'
+    }
+  ];
+
+  // 12 Sanctuary Achievements — each permanently builds a new visual layer onto the starting pillar & nest.
+  // Score tiers stretch well beyond 200+ for natural high-scorers!
+  const ACHIEVEMENTS = [
+    {
+      id: 'score_15',
+      name: 'Meadow Perch',
+      icon: '🌼',
+      tier: 'starter',
+      desc: 'Score 15 in a single flight',
+      visualLabel: 'Adds mossy base & wildflowers',
+      toastVisual: 'Wildflowers added to your pillar & nest',
+      reward: 5,
+      check: (c) => c.peakScore >= 15,
+      progress: (c) => ({ current: Math.min(15, c.peakScore), target: 15, label: `${Math.min(15, c.peakScore)} / 15` })
+    },
+    {
+      id: 'score_50',
+      name: 'Marble Spire',
+      icon: '🏛️',
+      tier: 'rare',
+      desc: 'Score 50 in a single flight',
+      visualLabel: 'Carves fluted column & stepped plinth',
+      toastVisual: 'Fluted marble stonework carved on pillar',
+      reward: 10,
+      check: (c) => c.peakScore >= 50,
+      progress: (c) => ({ current: Math.min(50, c.peakScore), target: 50, label: `${Math.min(50, c.peakScore)} / 50` })
+    },
+    {
+      id: 'score_100',
+      name: 'Verdant Climb',
+      icon: '🌿',
+      tier: 'rare',
+      desc: 'Score 100 in a single flight',
+      visualLabel: 'Grows climbing ivy & blossoms on pillar',
+      toastVisual: 'Blooming emerald vines added to pillar',
+      reward: 20,
+      check: (c) => c.peakScore >= 100,
+      progress: (c) => ({ current: Math.min(100, c.peakScore), target: 100, label: `${Math.min(100, c.peakScore)} / 100` })
+    },
+    {
+      id: 'score_200',
+      name: 'Gilded Sovereign',
+      icon: '👑',
+      tier: 'epic',
+      desc: 'Score 200 in a single flight',
+      visualLabel: 'Gilds pillar trim & weaves gold into nest',
+      toastVisual: 'Gold trim & gilded nest unlocked',
+      reward: 35,
+      check: (c) => c.peakScore >= 200,
+      progress: (c) => ({ current: Math.min(200, c.peakScore), target: 200, label: `${Math.min(200, c.peakScore)} / 200` })
+    },
+    {
+      id: 'score_300',
+      name: 'Sky Empress',
+      icon: '🚩',
+      tier: 'legendary',
+      desc: 'Score 300 in a single flight',
+      visualLabel: 'Hangs swaying royal crimson & gold banner',
+      toastVisual: 'Royal tapestry banner added to pillar',
+      reward: 50,
+      check: (c) => c.peakScore >= 300,
+      progress: (c) => ({ current: Math.min(300, c.peakScore), target: 300, label: `${Math.min(300, c.peakScore)} / 300` })
+    },
+    {
+      id: 'score_500',
+      name: 'Mythic Ascension',
+      icon: '✨',
+      tier: 'mythic',
+      desc: 'Score 500 in a single flight',
+      visualLabel: 'Raises celestial starlight arch & halo',
+      toastVisual: 'Celestial sanctuary arch raised above nest',
+      reward: 100,
+      check: (c) => c.peakScore >= 500,
+      progress: (c) => ({ current: Math.min(500, c.peakScore), target: 500, label: `${Math.min(500, c.peakScore)} / 500` })
+    },
+    {
+      id: 'pipes_250',
+      name: 'Cozy Clutch',
+      icon: '🥚',
+      tier: 'rare',
+      desc: 'Clear 250 total pipes across all runs',
+      visualLabel: 'Lines nest with down & speckled pastel eggs',
+      toastVisual: 'Speckled eggs & feather cushion added',
+      reward: 15,
+      check: (c) => c.stats.totalPipes >= 250,
+      progress: (c) => ({
+        current: Math.min(250, c.stats.totalPipes),
+        target: 250,
+        label: `${Math.min(250, c.stats.totalPipes)} / 250`
+      })
+    },
+    {
+      id: 'pipes_1000',
+      name: 'Winged Monument',
+      icon: '🪽',
+      tier: 'legendary',
+      desc: 'Clear 1,000 total pipes across all runs',
+      visualLabel: 'Sculpts marble & gold wings onto pillar',
+      toastVisual: 'Sculpted angel wings added to pillar',
+      reward: 40,
+      check: (c) => c.stats.totalPipes >= 1000,
+      progress: (c) => ({
+        current: Math.min(1000, c.stats.totalPipes),
+        target: 1000,
+        label: `${Math.min(1000, c.stats.totalPipes).toLocaleString()} / 1,000`
+      })
+    },
+    {
+      id: 'run_coins_75',
+      name: 'Golden Hoard',
+      icon: '🪙',
+      tier: 'epic',
+      desc: 'Collect 75 coins in a single flight',
+      visualLabel: 'Piles glittering treasure at pillar & nest',
+      toastVisual: 'Glittering coin hoard added to base & nest',
+      reward: 25,
+      check: (c) => c.peakRunCoins >= 75,
+      progress: (c) => ({ current: Math.min(75, c.peakRunCoins), target: 75, label: `${Math.min(75, c.peakRunCoins)} / 75` })
+    },
+    {
+      id: 'star_coins_25',
+      name: 'Starlight Keeper',
+      icon: '🏮',
+      tier: 'epic',
+      desc: 'Collect 25 Star Coins (★) across all runs',
+      visualLabel: 'Hangs twin glowing starlight lanterns',
+      toastVisual: 'Glowing starlight lanterns hung on pillar',
+      reward: 25,
+      check: (c) => c.stats.totalStarCoins >= 25,
+      progress: (c) => ({
+        current: Math.min(25, c.stats.totalStarCoins),
+        target: 25,
+        label: `${Math.min(25, c.stats.totalStarCoins)} / 25`
+      })
+    },
+    {
+      id: 'all_themes',
+      name: 'Solstice Flyer',
+      icon: '🌗',
+      tier: 'rare',
+      desc: 'Score 25+ in Day, Sunset & Night skies',
+      visualLabel: 'Sets glowing Sun & Moon crystal into pillar',
+      toastVisual: 'Sun-Moon crystal crest set into pillar',
+      reward: 20,
+      check: (c) => c.themesCleared >= 3,
+      progress: (c) => {
+        const tb = c.stats.themeBest;
+        const marks = [
+          tb.day >= 25 ? '☀✓' : '☀',
+          tb.sunset >= 25 ? '🌅✓' : '🌅',
+          tb.night >= 25 ? '🌙✓' : '🌙'
+        ].join(' ');
+        return { current: c.themesCleared, target: 3, label: `${c.themesCleared}/3 (${marks})` };
+      }
+    },
+    {
+      id: 'skins_5',
+      name: 'Enchanted Roost',
+      icon: '🦋',
+      tier: 'epic',
+      desc: 'Unlock 5 different bird skins in the Shop',
+      visualLabel: 'Ties silk nest ribbon & summons butterflies',
+      toastVisual: 'Silk ribbon & butterflies added to nest',
+      reward: 30,
+      check: (c) => c.skinsOwned >= 5,
+      progress: (c) => ({ current: Math.min(5, c.skinsOwned), target: 5, label: `${Math.min(5, c.skinsOwned)} / 5` })
     }
   ];
 
@@ -423,6 +597,25 @@
         osc.stop(t + 0.34);
       });
     },
+    achievement() {
+      const ac = this.ensure();
+      if (!ac) return;
+      const now = ac.currentTime;
+      [587.33, 739.99, 880.0, 1174.66, 1479.98].forEach((freq, idx) => {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        const t = now + idx * 0.055;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.14, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(t);
+        osc.stop(t + 0.38);
+      });
+    },
     hit() {
       const ac = this.ensure();
       if (!ac) return;
@@ -487,16 +680,83 @@
     safeSet(STORAGE_KEY_UNLOCKED, JSON.stringify(Array.from(unlockedSkins)));
   }
 
+  function loadUnlockedAchievements() {
+    try {
+      const raw = safeGet(STORAGE_KEY_ACHIEVEMENTS, '');
+      const parsed = raw ? JSON.parse(raw) : [];
+      const validIds = new Set(ACHIEVEMENTS.map((a) => a.id));
+      return new Set((Array.isArray(parsed) ? parsed : []).filter((id) => validIds.has(id)));
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveUnlockedAchievements() {
+    safeSet(STORAGE_KEY_ACHIEVEMENTS, JSON.stringify(Array.from(unlockedAchievements)));
+  }
+
+  function loadStats() {
+    const fallback = {
+      totalPipes: 0,
+      totalStarCoins: 0,
+      bestRunCoins: 0,
+      themeBest: { day: 0, sunset: 0, night: 0 }
+    };
+    try {
+      const raw = safeGet(STORAGE_KEY_STATS, '');
+      if (!raw) return fallback;
+      const p = JSON.parse(raw);
+      return {
+        totalPipes: Math.max(0, Number(p.totalPipes) || 0),
+        totalStarCoins: Math.max(0, Number(p.totalStarCoins) || 0),
+        bestRunCoins: Math.max(0, Number(p.bestRunCoins) || 0),
+        themeBest: {
+          day: Math.max(0, Number(p.themeBest && p.themeBest.day) || 0),
+          sunset: Math.max(0, Number(p.themeBest && p.themeBest.sunset) || 0),
+          night: Math.max(0, Number(p.themeBest && p.themeBest.night) || 0)
+        }
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveStats() {
+    safeSet(STORAGE_KEY_STATS, JSON.stringify(stats));
+  }
+
   // Persistent progression state
   let bestScore = Number(safeGet(STORAGE_KEY_BEST, 0)) || 0;
   let totalCoins = Math.max(0, Number(safeGet(STORAGE_KEY_COINS, 0)) || 0);
   let unlockedSkins = loadUnlockedSkins();
+  let unlockedAchievements = loadUnlockedAchievements();
+  let stats = loadStats();
+  let hasUnseenAchievements = safeGet(STORAGE_KEY_ACH_UNSEEN, '0') === '1';
 
   const savedSkinId = safeGet(STORAGE_KEY_SKIN_ID, 'solar');
   let equippedSkinId = unlockedSkins.has(savedSkinId) && BIRD_SKINS.some((s) => s.id === savedSkinId) ? savedSkinId : 'solar';
 
   const savedTheme = safeGet(STORAGE_KEY_THEME, 'day');
   let themeIndex = Math.max(0, THEME_ORDER.indexOf(savedTheme));
+
+  // Backfill baseline stats from any pre-existing saved bestScore (e.g. a 213 record!)
+  if (bestScore > 0) {
+    let dirty = false;
+    if (stats.totalPipes < bestScore) {
+      stats.totalPipes = bestScore;
+      dirty = true;
+    }
+    const activeThemeKey = THEME_ORDER[themeIndex];
+    if (stats.themeBest[activeThemeKey] < bestScore) {
+      stats.themeBest[activeThemeKey] = bestScore;
+      dirty = true;
+    }
+    if (dirty) saveStats();
+  }
+
+  function hasAchievement(id) {
+    return unlockedAchievements.has(id);
+  }
 
   function getSkin() {
     return BIRD_SKINS.find((s) => s.id === equippedSkinId) || BIRD_SKINS[0];
@@ -514,16 +774,19 @@
   let pipeCount = 0;
   let isNewBest = false;
   let shopOpen = false;
-  let pausedByShop = false;
+  let achOpen = false;
+  let pausedByModal = false;
+  let runUnlockedAchievements = [];
 
-  let bird = { x: W * 0.28, y: PLAY_H * 0.44, vy: 0, rotation: 0, wingPhase: 0, flapBoost: 0 };
+  let bird = { x: W * 0.28, y: NEST_PERCH_Y, vy: 0, rotation: 0, wingPhase: 0, flapBoost: 0 };
+  let startPillar = { x: W * 0.28, active: true };
   let trail = [];
   let pipes = [];
   let coins = [];
   let particles = [];
   let rings = [];
   let floatTexts = [];
-  let spawnTimer = 0.6;
+  let spawnTimer = 0.85;
   let groundScroll = 0;
   let cloudScroll = 0;
   let mountainScroll = 0;
@@ -536,14 +799,17 @@
   let cardProgress = 0;
   let scorePop = 0;
 
-  // Dynamic Game Over button bounds (computed in logical coordinates)
+  // Dynamic canvas button bounds (computed in logical coordinates)
   let goPlayBtn = { x: 0, y: 0, w: 0, h: 0 };
   let goShopBtn = { x: 0, y: 0, w: 0, h: 0 };
 
-  // DOM HUD & Shop references
+  // DOM HUD, Achievements & Shop references
+  const hudBestPill = document.getElementById('hud-best-pill');
   const hudBestVal = document.getElementById('hud-best-val');
   const hudCoinVal = document.getElementById('hud-coin-val');
   const hudCoinPill = document.getElementById('hud-coin-pill');
+  const btnAchievements = document.getElementById('btn-achievements');
+  const achBadge = document.getElementById('ach-badge');
   const btnShop = document.getElementById('btn-shop');
   const shopBadge = document.getElementById('shop-badge');
   const btnTheme = document.getElementById('btn-theme');
@@ -554,12 +820,31 @@
   const pauseSvg = document.getElementById('pause-svg');
   const metaThemeColor = document.getElementById('meta-theme-color');
 
+  const achToast = document.getElementById('ach-toast');
+  const achToastIcon = document.getElementById('ach-toast-icon');
+  const achToastTitle = document.getElementById('ach-toast-title');
+  const achToastSub = document.getElementById('ach-toast-sub');
+  const achToastCoins = document.getElementById('ach-toast-coins');
+
+  const achOverlay = document.getElementById('ach-overlay');
+  const achBackdrop = document.getElementById('ach-backdrop');
+  const btnAchClose = document.getElementById('btn-ach-close');
+  const achList = document.getElementById('ach-list');
+  const achProgress = document.getElementById('ach-progress');
+  const achTierPill = document.getElementById('ach-tier-pill');
+  const achOverviewFill = document.getElementById('ach-overview-fill');
+  const achOverviewMeta = document.getElementById('ach-overview-meta');
+
   const shopOverlay = document.getElementById('shop-overlay');
   const shopBackdrop = document.getElementById('shop-backdrop');
   const btnShopClose = document.getElementById('btn-shop-close');
   const shopGrid = document.getElementById('shop-grid');
   const shopCoinVal = document.getElementById('shop-coin-val');
   const shopProgress = document.getElementById('shop-progress');
+
+  function isModalOpen() {
+    return shopOpen || achOpen;
+  }
 
   function hasAffordableSkin() {
     return BIRD_SKINS.some((s) => !unlockedSkins.has(s.id) && totalCoins >= s.price);
@@ -572,14 +857,96 @@
     coinPopTimer = setTimeout(() => hudCoinPill.classList.remove('pop'), 160);
   }
 
+  // Achievement Toast Queue (non-blocking during flight)
+  const toastQueue = [];
+  let toastActive = false;
+  let toastHideTimer = null;
+  let toastCleanupTimer = null;
+
+  function showNextToast() {
+    if (toastActive || toastQueue.length === 0) return;
+    const ach = toastQueue.shift();
+    toastActive = true;
+
+    achToastIcon.textContent = ach.icon;
+    achToastTitle.textContent = ach.name;
+    achToastSub.textContent = ach.toastVisual;
+    achToastCoins.textContent = `+${ach.reward}`;
+    achToast.classList.remove('is-leaving');
+    achToast.hidden = false;
+
+    if (toastHideTimer) clearTimeout(toastHideTimer);
+    if (toastCleanupTimer) clearTimeout(toastCleanupTimer);
+
+    toastHideTimer = setTimeout(() => {
+      achToast.classList.add('is-leaving');
+      toastCleanupTimer = setTimeout(() => {
+        achToast.hidden = true;
+        achToast.classList.remove('is-leaving');
+        toastActive = false;
+        showNextToast();
+      }, 250);
+    }, 3200);
+  }
+
+  function getAchievementContext() {
+    const peakScore = Math.max(bestScore, score);
+    const peakRunCoins = Math.max(stats.bestRunCoins, runCoins);
+    const themesCleared = ['day', 'sunset', 'night'].filter((k) => stats.themeBest[k] >= 25).length;
+    return {
+      peakScore,
+      peakRunCoins,
+      themesCleared,
+      skinsOwned: unlockedSkins.size,
+      stats
+    };
+  }
+
+  function evaluateAchievements(opts = {}) {
+    const { silent = false } = opts;
+    const ctxData = getAchievementContext();
+    let unlockedAny = false;
+
+    ACHIEVEMENTS.forEach((ach) => {
+      if (unlockedAchievements.has(ach.id)) return;
+      if (!ach.check(ctxData)) return;
+
+      unlockedAchievements.add(ach.id);
+      unlockedAny = true;
+
+      if (ach.reward > 0) {
+        totalCoins += ach.reward;
+        safeSet(STORAGE_KEY_COINS, totalCoins);
+      }
+
+      if (!silent) {
+        hasUnseenAchievements = true;
+        safeSet(STORAGE_KEY_ACH_UNSEEN, '1');
+        runUnlockedAchievements.push(ach);
+        toastQueue.push(ach);
+        audio.achievement();
+        pulseCoinHud();
+      }
+    });
+
+    if (unlockedAny) {
+      saveUnlockedAchievements();
+      updateHudIcons();
+      if (achOpen) renderAchievementsList();
+      if (shopOpen) renderShopGrid();
+      if (!silent) showNextToast();
+    }
+  }
+
   function updateHudIcons() {
     const themeKey = THEME_ORDER[themeIndex];
     const theme = getTheme();
-    hudBestVal.textContent = String(bestScore);
+    hudBestVal.textContent = String(Math.max(bestScore, score));
     hudCoinVal.textContent = String(totalCoins);
     shopCoinVal.textContent = String(totalCoins);
     shopProgress.textContent = `${unlockedSkins.size} / ${BIRD_SKINS.length} Unlocked`;
     shopBadge.hidden = !hasAffordableSkin();
+    achBadge.hidden = !hasUnseenAchievements;
 
     if (metaThemeColor) metaThemeColor.setAttribute('content', theme.metaColor);
 
@@ -588,7 +955,7 @@
         '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
     } else if (themeKey === 'sunset') {
       themeSvg.innerHTML =
-        '<path d="M12 10V2M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M16 18a4 4 0 0 0-8 0"/>';
+        '<path d="M12 10V2M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l1.41 1.41M22 22H2M16 18a4 4 0 0 0-8 0"/>';
     } else {
       themeSvg.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
     }
@@ -940,6 +1307,7 @@
           equippedSkinId = skin.id;
           safeSet(STORAGE_KEY_SKIN_ID, equippedSkinId);
           audio.unlock();
+          evaluateAchievements();
           renderShopGrid();
           updateHudIcons();
         });
@@ -954,13 +1322,126 @@
     });
   }
 
-  function openShop() {
-    if (shopOpen) return;
+  function renderAchievementsList() {
+    const ctxData = getAchievementContext();
+    const count = unlockedAchievements.size;
+    const total = ACHIEVEMENTS.length;
+    const pct = Math.round((count / total) * 100);
+
+    achProgress.textContent = `${count} / ${total} Pillar & Nest Upgrades`;
+    achTierPill.textContent = count === total ? 'MAX Sanctuary' : `Nest Lv. ${count}`;
+    achOverviewFill.style.width = `${pct}%`;
+    achOverviewMeta.textContent =
+      count === total
+        ? 'Your starting sanctuary is completely maxed out!'
+        : `Every feat permanently builds onto your starting pillar & nest • ${stats.totalPipes.toLocaleString()} pipes cleared`;
+
+    achList.innerHTML = '';
+
+    // Show unlocked ones or sort by progression order so the journey reads naturally
+    ACHIEVEMENTS.forEach((ach) => {
+      const unlocked = unlockedAchievements.has(ach.id);
+      const prog = ach.progress(ctxData);
+      const fillPct = unlocked ? 100 : Math.min(100, Math.round((prog.current / Math.max(1, prog.target)) * 100));
+
+      const card = document.createElement('div');
+      card.className = `ach-card${unlocked ? ` unlocked tier-${ach.tier}-card` : ''}`;
+      card.setAttribute('role', 'listitem');
+
+      const icon = document.createElement('div');
+      icon.className = 'ach-icon-badge';
+      icon.textContent = ach.icon;
+      icon.setAttribute('aria-hidden', 'true');
+      card.appendChild(icon);
+
+      const content = document.createElement('div');
+      content.className = 'ach-content';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'ach-top-row';
+
+      const name = document.createElement('div');
+      name.className = 'ach-name';
+      name.textContent = ach.name;
+      topRow.appendChild(name);
+
+      const badge = document.createElement('span');
+      badge.className = `ach-badge-pill tier-${ach.tier}`;
+      badge.textContent = unlocked ? '✓ Built' : `+${ach.reward} 🪙`;
+      topRow.appendChild(badge);
+      content.appendChild(topRow);
+
+      const desc = document.createElement('div');
+      desc.className = 'ach-desc';
+      desc.textContent = ach.desc;
+      content.appendChild(desc);
+
+      const visTag = document.createElement('div');
+      visTag.className = 'ach-visual-tag';
+      visTag.textContent = `${unlocked ? '✦ Active:' : '✧ Builds:'} ${ach.visualLabel}`;
+      content.appendChild(visTag);
+
+      const progRow = document.createElement('div');
+      progRow.className = 'ach-progress-row';
+
+      const track = document.createElement('div');
+      track.className = 'ach-progress-track';
+      const fill = document.createElement('div');
+      fill.className = 'ach-progress-fill';
+      fill.style.width = `${fillPct}%`;
+      track.appendChild(fill);
+      progRow.appendChild(track);
+
+      const label = document.createElement('div');
+      label.className = 'ach-progress-label tabular';
+      label.textContent = unlocked ? 'Complete' : prog.label;
+      progRow.appendChild(label);
+
+      content.appendChild(progRow);
+      card.appendChild(content);
+      achList.appendChild(card);
+    });
+  }
+
+  function openAchievements() {
+    if (achOpen) return;
+    if (shopOpen) {
+      shopOpen = false;
+      shopOverlay.hidden = true;
+    }
     if (state === 'playing') {
       state = 'paused';
-      pausedByShop = true;
-    } else {
-      pausedByShop = false;
+      pausedByModal = true;
+    }
+    achOpen = true;
+    hasUnseenAchievements = false;
+    safeSet(STORAGE_KEY_ACH_UNSEEN, '0');
+    audio.swoosh();
+    renderAchievementsList();
+    updateHudIcons();
+    achOverlay.hidden = false;
+  }
+
+  function closeAchievements() {
+    if (!achOpen) return;
+    achOpen = false;
+    achOverlay.hidden = true;
+    if (pausedByModal && state === 'paused' && !shopOpen) {
+      pausedByModal = false;
+    }
+    updateHudIcons();
+    canvas.focus({ preventScroll: true });
+  }
+
+  function openShop() {
+    if (shopOpen) return;
+    if (achOpen) {
+      achOpen = false;
+      achOverlay.hidden = true;
+    }
+    if (state === 'playing') {
+      state = 'paused';
+      pausedByModal = true;
     }
     shopOpen = true;
     audio.swoosh();
@@ -973,8 +1454,8 @@
     if (!shopOpen) return;
     shopOpen = false;
     shopOverlay.hidden = true;
-    if (pausedByShop && state === 'paused') {
-      pausedByShop = false;
+    if (pausedByModal && state === 'paused' && !achOpen) {
+      pausedByModal = false;
     }
     updateHudIcons();
     canvas.focus({ preventScroll: true });
@@ -987,20 +1468,54 @@
     runCoins = 0;
     pipeCount = 0;
     isNewBest = false;
+    runUnlockedAchievements = [];
     pipes = [];
     coins = [];
     particles = [];
     rings = [];
     floatTexts = [];
     trail = [];
-    spawnTimer = 0.55;
+    spawnTimer = 0.85;
     flashAlpha = 0;
     shakeTime = 0;
     cardProgress = 0;
     scorePop = 0;
-    bird = { x: W * 0.28, y: PLAY_H * 0.44, vy: 0, rotation: 0, wingPhase: 0, flapBoost: 0 };
+    startPillar = { x: W * 0.28, active: true };
+    bird = { x: W * 0.28, y: NEST_PERCH_Y, vy: 0, rotation: 0, wingPhase: 0, flapBoost: 0 };
     if (playSwoosh) audio.swoosh();
     updateHudIcons();
+  }
+
+  function spawnTakeoffBurst(x, y) {
+    const skin = getSkin();
+    const hasGold = hasAchievement('score_200');
+    const hasFlowers = hasAchievement('score_15');
+    for (let i = 0; i < 12; i++) {
+      const a = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+      const spd = 45 + Math.random() * 95;
+      let color = i % 2 === 0 ? skin.wing : '#D4A373';
+      if (hasGold && i % 3 === 0) color = '#FDE047';
+      else if (hasFlowers && i % 4 === 1) color = '#F9A8D4';
+      particles.push({
+        x: x + (Math.random() - 0.5) * 26,
+        y: y + (Math.random() - 0.5) * 8,
+        vx: Math.cos(a) * spd - 20,
+        vy: Math.sin(a) * spd,
+        size: 2.5 + Math.random() * 2.8,
+        color,
+        life: 0.42 + Math.random() * 0.24,
+        maxLife: 0.66
+      });
+    }
+    rings.push({
+      x,
+      y: y + 2,
+      r: 10,
+      maxR: 46,
+      life: 0.34,
+      maxLife: 0.34,
+      color: hasGold ? 'rgba(253, 224, 71, 0.7)' : 'rgba(255, 255, 255, 0.55)'
+    });
   }
 
   function spawnFlapParticles(x, y) {
@@ -1068,6 +1583,18 @@
     totalCoins += amount;
     runCoins += amount;
     safeSet(STORAGE_KEY_COINS, totalCoins);
+
+    let statsChanged = false;
+    if (isStar) {
+      stats.totalStarCoins += 1;
+      statsChanged = true;
+    }
+    if (runCoins > stats.bestRunCoins) {
+      stats.bestRunCoins = runCoins;
+      statsChanged = true;
+    }
+    if (statsChanged) saveStats();
+
     audio.coin(isStar);
     spawnCoinBurst(x, y, isStar);
     floatTexts.push({
@@ -1080,6 +1607,7 @@
     });
     updateHudIcons();
     pulseCoinHud();
+    evaluateAchievements();
   }
 
   function hitTestLogicalBtn(lx, ly, rect) {
@@ -1087,7 +1615,7 @@
   }
 
   function handleCanvasTap(clientX, clientY) {
-    if (shopOpen) return;
+    if (isModalOpen()) return;
 
     if (state === 'gameover') {
       if (elapsed - gameOverTime <= 0.36) return;
@@ -1108,14 +1636,16 @@
   }
 
   function flap() {
-    if (shopOpen) return;
+    if (isModalOpen()) return;
     if (state === 'paused') {
       togglePause();
       return;
     }
 
+    let launchedFromNest = false;
     if (state === 'ready') {
       state = 'playing';
+      launchedFromNest = true;
       updateHudIcons();
     }
 
@@ -1124,7 +1654,11 @@
       bird.rotation = -0.42;
       bird.flapBoost = 1;
       audio.flap();
-      spawnFlapParticles(bird.x, bird.y);
+      if (launchedFromNest) {
+        spawnTakeoffBurst(startPillar.x, NEST_PERCH_Y + 6);
+      } else {
+        spawnFlapParticles(bird.x, bird.y);
+      }
     } else if (state === 'gameover') {
       if (elapsed - gameOverTime > 0.36) {
         resetToReady(true);
@@ -1182,6 +1716,7 @@
       isNewBest = true;
       safeSet(STORAGE_KEY_BEST, bestScore);
     }
+    evaluateAchievements();
 
     if (hitGroundDirectly) {
       enterGameOver();
@@ -1278,22 +1813,33 @@
 
     if (state === 'paused') return;
 
-    if (state === 'ready' || state === 'playing') {
+    if (state === 'ready') {
+      // Gentle living sky while firmly perched on the home pillar & nest
+      cloudScroll = (cloudScroll + PIPE_SPEED * 0.06 * dt) % 540;
+      startPillar.x = W * 0.28;
+      startPillar.active = true;
+      bird.y = NEST_PERCH_Y + Math.sin(elapsed * 3.1) * 1.6;
+      bird.rotation = Math.sin(elapsed * 1.9) * 0.045;
+      // Cozy resting wing with an occasional happy ruffle
+      const ruffle = Math.sin(elapsed * 1.35) > 0.86 ? Math.sin(elapsed * 26) * 0.55 : 0;
+      bird.wingPhase = -0.35 + ruffle;
+      return;
+    }
+
+    if (state === 'playing') {
       groundScroll = (groundScroll + PIPE_SPEED * dt) % 48;
       cloudScroll = (cloudScroll + PIPE_SPEED * 0.1 * dt) % 540;
       mountainScroll = (mountainScroll + PIPE_SPEED * 0.16 * dt) % 540;
       cityScroll = (cityScroll + PIPE_SPEED * 0.24 * dt) % SKYLINE_SPAN;
       hillScroll = (hillScroll + PIPE_SPEED * 0.42 * dt) % 540;
-    }
 
-    if (state === 'ready') {
-      bird.y = PLAY_H * 0.44 + Math.sin(elapsed * 4.6) * 10;
-      bird.rotation = Math.sin(elapsed * 4.6 - 0.5) * 0.08;
-      bird.wingPhase += dt * 13;
-      return;
-    }
+      if (startPillar.active) {
+        startPillar.x -= PIPE_SPEED * dt;
+        if (startPillar.x < -160) {
+          startPillar.active = false;
+        }
+      }
 
-    if (state === 'playing') {
       bird.vy = Math.min(bird.vy + GRAVITY * dt, MAX_FALL_SPEED);
       bird.y += bird.vy * dt;
 
@@ -1358,9 +1904,22 @@
           pipe.scored = true;
           score += 1;
           scorePop = 1;
+          stats.totalPipes += 1;
+          const activeThemeKey = THEME_ORDER[themeIndex];
+          if (score > stats.themeBest[activeThemeKey]) {
+            stats.themeBest[activeThemeKey] = score;
+          }
+          saveStats();
+          if (score > bestScore) {
+            bestScore = score;
+            isNewBest = true;
+            safeSet(STORAGE_KEY_BEST, bestScore);
+            hudBestVal.textContent = String(bestScore);
+          }
           audio.score();
           spawnScoreBurst(bird.x + 10, bird.y - 12);
           floatTexts.push({ x: bird.x + 8, y: bird.y - 30, text: '+1', color: '#FFFFFF', life: 0.65, maxLife: 0.65 });
+          evaluateAchievements();
         }
 
         const bottomY = pipe.topH + PIPE_GAP;
@@ -1760,6 +2319,835 @@
     }
   }
 
+  // --- PROGRESSIVE STARTING PILLAR & NEST SANCTUARY ---
+
+  function drawWildflower(x, y, petalColor, size, sway) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(sway);
+    ctx.strokeStyle = '#15803D';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(sway * 5, -size * 1.4, 0, -size * 2.5);
+    ctx.stroke();
+
+    ctx.translate(0, -size * 2.6);
+    ctx.fillStyle = petalColor;
+    for (let i = 0; i < 5; i++) {
+      const a = (Math.PI * 2 * i) / 5;
+      ctx.beginPath();
+      ctx.ellipse(Math.cos(a) * size * 0.72, Math.sin(a) * size * 0.72, size * 0.56, size * 0.36, a, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStoneWing(px, topY, side, gilded, isNight) {
+    ctx.save();
+    ctx.translate(px + side * 26, topY + 28);
+    ctx.scale(side, 1);
+
+    const feathers = [
+      { rx: 32, ry: 7.5, x: 18, y: -12, rot: -0.34 },
+      { rx: 28, ry: 6.8, x: 16, y: 0, rot: -0.14 },
+      { rx: 23, ry: 6.2, x: 13, y: 11, rot: 0.08 },
+      { rx: 17, ry: 5.2, x: 9, y: 20, rot: 0.28 }
+    ];
+
+    feathers.forEach((f, idx) => {
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rot);
+      const grad = ctx.createLinearGradient(-f.rx, -f.ry, f.rx, f.ry);
+      if (gilded) {
+        grad.addColorStop(0, isNight ? '#E2E8F0' : '#FFFBEB');
+        grad.addColorStop(0.55, isNight ? '#CBD5E1' : '#FDE68A');
+        grad.addColorStop(1, '#CA8A04');
+      } else {
+        grad.addColorStop(0, isNight ? '#CBD5E1' : '#F8FAFC');
+        grad.addColorStop(0.6, isNight ? '#94A3B8' : '#E2E8F0');
+        grad.addColorStop(1, isNight ? '#475569' : '#94A3B8');
+      }
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = gilded ? 'rgba(254, 240, 138, 0.75)' : 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, f.rx, f.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Feather spine highlight
+      ctx.strokeStyle = idx === 0 && gilded ? 'rgba(255, 255, 255, 0.65)' : 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-f.rx * 0.65, 0);
+      ctx.lineTo(f.rx * 0.7, 0);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
+  function drawStarlightLantern(px, topY, side, isNight, isSunset) {
+    const bracketX = px + side * 34;
+    const hookX = px + side * 52;
+    const bracketY = topY + 22;
+    const sway = Math.sin(elapsed * 2.0 + side * 1.1) * 0.09;
+
+    ctx.save();
+    // Wrought-gold scroll bracket
+    ctx.strokeStyle = '#D97706';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bracketX, bracketY + 12);
+    ctx.quadraticCurveTo(bracketX + side * 8, bracketY - 4, hookX, bracketY + 4);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#FEF08A';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(bracketX, bracketY + 10);
+    ctx.quadraticCurveTo(bracketX + side * 8, bracketY - 5, hookX, bracketY + 3);
+    ctx.stroke();
+
+    // Hanging lantern body
+    ctx.translate(hookX, bracketY + 4);
+    ctx.rotate(sway);
+
+    // Chain
+    ctx.strokeStyle = '#FACC15';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 10);
+    ctx.stroke();
+
+    // Warm radiant starlight halo
+    const glowR = isNight ? 36 : isSunset ? 30 : 22;
+    const glowAlpha = isNight ? 0.55 : isSunset ? 0.44 : 0.28;
+    const pulse = 0.88 + 0.12 * Math.sin(elapsed * 3.8 + side);
+    const halo = ctx.createRadialGradient(0, 20, 2, 0, 20, glowR * pulse);
+    halo.addColorStop(0, `rgba(254, 240, 138, ${glowAlpha.toFixed(2)})`);
+    halo.addColorStop(0.5, `rgba(56, 189, 248, ${(glowAlpha * 0.42).toFixed(2)})`);
+    halo.addColorStop(1, 'rgba(254, 240, 138, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, 20, glowR * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cap & base
+    ctx.fillStyle = '#B45309';
+    ctx.beginPath();
+    ctx.moveTo(-7, 13);
+    ctx.lineTo(0, 8);
+    ctx.lineTo(7, 13);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing lantern glass
+    const glassGrad = ctx.createRadialGradient(0, 19, 1, 0, 20, 9);
+    glassGrad.addColorStop(0, '#FFFFFF');
+    glassGrad.addColorStop(0.55, '#FEF08A');
+    glassGrad.addColorStop(1, '#38BDF8');
+    ctx.fillStyle = glassGrad;
+    ctx.strokeStyle = '#92400E';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(-6, 13, 12, 13, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Lantern finial
+    ctx.fillStyle = '#B45309';
+    ctx.beginPath();
+    ctx.moveTo(-5, 26);
+    ctx.lineTo(5, 26);
+    ctx.lineTo(0, 31);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawStartSanctuaryBack(theme) {
+    if (!startPillar.active) return;
+
+    const px = startPillar.x;
+    const topY = PILLAR_TOP_Y;
+    const groundY = PLAY_H;
+    const themeKey = THEME_ORDER[themeIndex];
+    const isNight = themeKey === 'night';
+    const isSunset = themeKey === 'sunset';
+
+    const hasMeadow = hasAchievement('score_15');
+    const hasSpire = hasAchievement('score_50');
+    const hasIvy = hasAchievement('score_100');
+    const hasGold = hasAchievement('score_200');
+    const hasBanner = hasAchievement('score_300');
+    const hasArch = hasAchievement('score_500');
+    const hasEggs = hasAchievement('pipes_250');
+    const hasWings = hasAchievement('pipes_1000');
+    const hasHoard = hasAchievement('run_coins_75');
+    const hasLanterns = hasAchievement('star_coins_25');
+    const hasSolstice = hasAchievement('all_themes');
+
+    ctx.save();
+
+    // 1. MYTHIC ASCENSION (Score 500): Celestial Sanctuary Arch & Orbiting Stardust behind Nest
+    if (hasArch) {
+      ctx.save();
+      const archCy = topY - 12;
+      const archGrad = ctx.createRadialGradient(px, archCy - 24, 14, px, archCy - 24, 92);
+      archGrad.addColorStop(0, 'rgba(254, 240, 138, 0.34)');
+      archGrad.addColorStop(0.55, 'rgba(192, 132, 252, 0.16)');
+      archGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = archGrad;
+      ctx.beginPath();
+      ctx.arc(px, archCy - 24, 92, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Outer luminous arch
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.78)';
+      ctx.shadowColor = 'rgba(250, 204, 21, 0.7)';
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(px, archCy + 8, 60, 82, 0, Math.PI * 1.06, Math.PI * 1.94);
+      ctx.stroke();
+
+      // Inner delicate filigree arc
+      ctx.shadowBlur = 6;
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.65)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(px, archCy + 8, 51, 72, 0, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.stroke();
+
+      // Orbiting starlight motes along the celestial arch
+      ctx.shadowBlur = 10;
+      for (let i = 0; i < 7; i++) {
+        const frac = (i / 6 + ((elapsed * 0.08) % 1)) % 1;
+        const angle = Math.PI * (1.06 + frac * 0.88);
+        const sx = px + Math.cos(angle) * 60;
+        const sy = archCy + 8 + Math.sin(angle) * 82;
+        const twinkle = 0.55 + 0.45 * Math.sin(elapsed * 4.5 + i * 1.7);
+        ctx.fillStyle = i % 2 === 0 ? `rgba(254, 249, 195, ${twinkle.toFixed(2)})` : `rgba(125, 211, 252, ${twinkle.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, i % 2 === 0 ? 2.8 : 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 2. WINGED MONUMENT (1,000 Pipes): Sculpted Marble & Gold Wings flanking Capital
+    if (hasWings) {
+      drawStoneWing(px, topY, -1, hasGold, isNight);
+      drawStoneWing(px, topY, 1, hasGold, isNight);
+    }
+
+    // 3. STARLIGHT KEEPER (25 Star Coins): Twin Hanging Starlight Lanterns
+    if (hasLanterns) {
+      drawStarlightLantern(px, topY, -1, isNight, isSunset);
+      drawStarlightLantern(px, topY, 1, isNight, isSunset);
+    }
+
+    // 4. PILLAR SHAFT, CAPITAL & PLINTH (evolves with Score 50 Spire & Score 200 Gilded Marble)
+    const shaftW = hasSpire ? 54 : 48;
+    const shaftX = px - shaftW / 2;
+    const shaftTop = topY + 18;
+    const shaftH = groundY - shaftTop + 4;
+
+    // Ground contact shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+    ctx.beginPath();
+    ctx.ellipse(px, groundY + 4, hasSpire ? 48 : 36, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stone / marble palette adapted to sky lighting
+    let stLight, stMid, stDark, stRim;
+    if (hasGold) {
+      stLight = isNight ? '#E2E8F0' : isSunset ? '#FFF1E6' : '#FFFDF7';
+      stMid = isNight ? '#94A3B8' : isSunset ? '#E7CFC8' : '#ECE7DC';
+      stDark = isNight ? '#475569' : isSunset ? '#9D7B7C' : '#B7AD9B';
+      stRim = 'rgba(254, 240, 138, 0.65)';
+    } else if (hasSpire) {
+      stLight = isNight ? '#CBD5E1' : isSunset ? '#EBD5CE' : '#F5F5F4';
+      stMid = isNight ? '#64748B' : isSunset ? '#B79796' : '#D6D3D1';
+      stDark = isNight ? '#334155' : isSunset ? '#755B60' : '#A8A29E';
+      stRim = 'rgba(255, 255, 255, 0.42)';
+    } else {
+      stLight = isNight ? '#94A3B8' : isSunset ? '#C8ABA6' : '#E7E0D2';
+      stMid = isNight ? '#475569' : isSunset ? '#8E7172' : '#C6B9A3';
+      stDark = isNight ? '#1E293B' : isSunset ? '#58434A' : '#8C7E68';
+      stRim = 'rgba(255, 255, 255, 0.28)';
+    }
+
+    const shaftGrad = ctx.createLinearGradient(shaftX, 0, shaftX + shaftW, 0);
+    shaftGrad.addColorStop(0, stDark);
+    shaftGrad.addColorStop(0.22, stLight);
+    shaftGrad.addColorStop(0.55, stMid);
+    shaftGrad.addColorStop(1, stDark);
+    ctx.fillStyle = shaftGrad;
+    ctx.fillRect(shaftX, shaftTop, shaftW, shaftH);
+
+    // Subtle stone texture or classical fluting
+    if (hasSpire) {
+      // 4 carved architectural flutes down the marble shaft
+      const fluteCount = 4;
+      const flutePad = 7;
+      const fluteStep = (shaftW - flutePad * 2) / fluteCount;
+      for (let i = 0; i < fluteCount; i++) {
+        const fx = shaftX + flutePad + i * fluteStep + 2;
+        const fw = fluteStep - 4;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+        ctx.beginPath();
+        ctx.roundRect(fx, shaftTop + 14, fw, shaftH - 36, 4);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.fillRect(fx + 1.5, shaftTop + 16, 1.5, shaftH - 40);
+      }
+
+      // Stepped classical pedestal plinth at base
+      const plinth1W = 68;
+      const plinth2W = 84;
+      const drawStoneBand = (bw, by, bh, radius) => {
+        const g = ctx.createLinearGradient(px - bw / 2, 0, px + bw / 2, 0);
+        g.addColorStop(0, stDark);
+        g.addColorStop(0.24, stLight);
+        g.addColorStop(0.6, stMid);
+        g.addColorStop(1, stDark);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(px - bw / 2, by, bw, bh, radius);
+        ctx.fill();
+        ctx.strokeStyle = stRim;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      };
+      drawStoneBand(plinth1W, groundY - 24, 12, [4, 4, 0, 0]);
+      drawStoneBand(plinth2W, groundY - 12, 14, [5, 5, 2, 2]);
+    } else {
+      // Rustic stone block mortar lines on the starter pillar
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
+      ctx.lineWidth = 1.2;
+      for (let my = shaftTop + 34; my < groundY - 10; my += 36) {
+        ctx.beginPath();
+        ctx.moveTo(shaftX + 1, my);
+        ctx.lineTo(shaftX + shaftW - 1, my);
+        ctx.stroke();
+      }
+      // Simple stone base collar
+      ctx.fillStyle = stMid;
+      ctx.beginPath();
+      ctx.roundRect(px - 32, groundY - 10, 64, 12, [4, 4, 2, 2]);
+      ctx.fill();
+    }
+
+    // Shadow under capital
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+    ctx.fillRect(shaftX, shaftTop, shaftW, 7);
+
+    // Pillar Capital / Ledge supporting the nest
+    const capW = hasSpire ? 78 : 66;
+    const capH = hasSpire ? 20 : 17;
+    const capX = px - capW / 2;
+    const capGrad = ctx.createLinearGradient(capX, 0, capX + capW, 0);
+    capGrad.addColorStop(0, stDark);
+    capGrad.addColorStop(0.22, stLight);
+    capGrad.addColorStop(0.58, stMid);
+    capGrad.addColorStop(1, stDark);
+    ctx.fillStyle = capGrad;
+    ctx.beginPath();
+    ctx.roundRect(capX, topY, capW, capH, 6);
+    ctx.fill();
+    ctx.strokeStyle = stRim;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Sculpted neck molding under capital if Marble Spire unlocked
+    if (hasSpire) {
+      ctx.fillStyle = stLight;
+      ctx.beginPath();
+      ctx.roundRect(px - 31, topY + capH - 1, 62, 6, 3);
+      ctx.fill();
+    }
+
+    // 5. GILDED SOVEREIGN (Score 200): Brushed Metallic Gold Inlays on Capital & Base
+    if (hasGold) {
+      const goldGrad = ctx.createLinearGradient(capX, 0, capX + capW, 0);
+      goldGrad.addColorStop(0, '#A16207');
+      goldGrad.addColorStop(0.25, '#FEF08A');
+      goldGrad.addColorStop(0.55, '#EAB308');
+      goldGrad.addColorStop(0.82, '#FEF9C3');
+      goldGrad.addColorStop(1, '#854D0E');
+
+      // Top gold lip & lower capital trim
+      ctx.fillStyle = goldGrad;
+      ctx.beginPath();
+      ctx.roundRect(capX + 2, topY + 2, capW - 4, 4, 2);
+      ctx.roundRect(px - 30, topY + capH, 60, 4, 2);
+      ctx.roundRect(px - 33, groundY - 25, 66, 3.5, 1.5);
+      ctx.fill();
+    }
+
+    // 6. VERDANT CLIMB (Score 100): Spiraling Emerald Ivy Vines & Tiny Blossoms
+    if (hasIvy) {
+      ctx.save();
+      ctx.strokeStyle = isNight ? '#10B981' : '#16A34A';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(px - shaftW / 2 + 4, groundY - 16);
+      ctx.bezierCurveTo(px + shaftW * 0.45, groundY - 72, px - shaftW * 0.45, groundY - 134, px + shaftW * 0.36, topY + 40);
+      ctx.stroke();
+
+      const vineNodes = [
+        { x: px - 14, y: groundY - 38, a: -0.6, bloom: false },
+        { x: px + 6, y: groundY - 68, a: 0.5, bloom: true },
+        { x: px + 14, y: groundY - 96, a: 0.8, bloom: false },
+        { x: px - 8, y: groundY - 126, a: -0.7, bloom: true },
+        { x: px - 14, y: groundY - 156, a: -0.4, bloom: false },
+        { x: px + 5, y: groundY - 184, a: 0.6, bloom: true },
+        { x: px + 16, y: topY + 44, a: 0.4, bloom: false }
+      ];
+      vineNodes.forEach((n, idx) => {
+        ctx.save();
+        ctx.translate(n.x, n.y);
+        ctx.rotate(n.a + Math.sin(elapsed * 2.2 + idx) * 0.05);
+        ctx.fillStyle = idx % 2 === 0 ? '#22C55E' : '#34D399';
+        ctx.beginPath();
+        ctx.ellipse(5, 0, 6.2, 3.4, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#15803D';
+        ctx.beginPath();
+        ctx.ellipse(-4, 2, 4.8, 2.7, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+        if (n.bloom) {
+          ctx.fillStyle = idx % 3 === 1 ? '#F9A8D4' : '#FEF08A';
+          ctx.beginPath();
+          ctx.arc(2, -3, 3.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(2, -3, 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    // 7. SKY EMPRESS (Score 300): Swaying Royal Crimson & Gold Tapestry Banner
+    if (hasBanner) {
+      ctx.save();
+      const bTop = topY + capH + 6;
+      const bW = 32;
+      const bH = 114;
+      const sway = Math.sin(elapsed * 2.3) * 4.2;
+
+      // Hanging gold rod
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath();
+      ctx.roundRect(px - bW / 2 - 4, bTop - 2, bW + 8, 4, 2);
+      ctx.fill();
+
+      // Banner shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      ctx.beginPath();
+      ctx.moveTo(px - bW / 2 + 2, bTop + 2);
+      ctx.lineTo(px + bW / 2 + 2, bTop + 2);
+      ctx.quadraticCurveTo(px + bW / 2 + sway * 0.55 + 2, bTop + bH * 0.55, px + bW / 2 + sway + 2, bTop + bH + 2);
+      ctx.lineTo(px + sway * 0.8 + 2, bTop + bH - 16);
+      ctx.lineTo(px - bW / 2 + sway + 2, bTop + bH + 2);
+      ctx.quadraticCurveTo(px - bW / 2 + sway * 0.55 + 2, bTop + bH * 0.55, px - bW / 2 + 2, bTop + 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Royal velvet crimson gradient
+      const banGrad = ctx.createLinearGradient(px - bW / 2, bTop, px + bW / 2, bTop + bH);
+      banGrad.addColorStop(0, '#E11D48');
+      banGrad.addColorStop(0.55, '#BE123C');
+      banGrad.addColorStop(1, '#881337');
+      ctx.fillStyle = banGrad;
+      ctx.strokeStyle = '#FDE047';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(px - bW / 2, bTop);
+      ctx.lineTo(px + bW / 2, bTop);
+      ctx.quadraticCurveTo(px + bW / 2 + sway * 0.55, bTop + bH * 0.55, px + bW / 2 + sway, bTop + bH);
+      ctx.lineTo(px + sway * 0.8, bTop + bH - 16);
+      ctx.lineTo(px - bW / 2 + sway, bTop + bH);
+      ctx.quadraticCurveTo(px - bW / 2 + sway * 0.55, bTop + bH * 0.55, px - bW / 2, bTop);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Embroidered golden star & crown emblem on the tapestry
+      const emX = px + sway * 0.4;
+      const emY = bTop + 44;
+      ctx.fillStyle = '#FEF08A';
+      ctx.font = '800 15px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('★', emX, emY);
+
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.72)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(emX - 7, emY + 14);
+      ctx.lineTo(emX, emY + 21);
+      ctx.lineTo(emX + 7, emY + 14);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 8. SOLSTICE FLYER (All 3 Themes): Embedded Glowing Sun-Moon Crystal Medallion on Capital
+    if (hasSolstice) {
+      ctx.save();
+      const mx = px;
+      const my = topY + capH * 0.52;
+      const pulse = 0.8 + 0.2 * Math.sin(elapsed * 3.1);
+
+      const mAura = ctx.createRadialGradient(mx, my, 2, mx, my, 18 * pulse);
+      mAura.addColorStop(0, 'rgba(125, 211, 252, 0.65)');
+      mAura.addColorStop(1, 'rgba(125, 211, 252, 0)');
+      ctx.fillStyle = mAura;
+      ctx.beginPath();
+      ctx.arc(mx, my, 18 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gold bezel
+      ctx.fillStyle = '#EAB308';
+      ctx.beginPath();
+      ctx.arc(mx, my, 8.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Left warm sunlit half
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.arc(mx, my, 7, Math.PI * 0.5, Math.PI * 1.5);
+      ctx.fill();
+
+      // Right starlit night half
+      ctx.fillStyle = '#0284C7';
+      ctx.beginPath();
+      ctx.arc(mx, my, 7, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx.fill();
+
+      // Center sparkle
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(mx, my, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 9. MEADOW PERCH (Score 15): Mossy Cushions & Wildflowers at Pillar Base
+    if (hasMeadow) {
+      ctx.save();
+      // Mossy tufts hugging pillar base
+      ctx.fillStyle = isNight ? '#0D9488' : '#10B981';
+      [
+        [px - 34, groundY - 1, 14, 7],
+        [px - 20, groundY - 2, 11, 6],
+        [px + 32, groundY - 1, 15, 7.5],
+        [px + 18, groundY - 2, 11, 5.5]
+      ].forEach(([mx, my, rx, ry]) => {
+        ctx.beginPath();
+        ctx.ellipse(mx, my, rx, ry, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const sway = Math.sin(elapsed * 2.4) * 0.08;
+      drawWildflower(px - 38, groundY, '#FFFFFF', 3.4, sway);
+      drawWildflower(px - 27, groundY - 2, '#F9A8D4', 3.1, -sway * 0.9);
+      drawWildflower(px + 28, groundY - 1, '#FEF08A', 3.2, sway * 1.1);
+      drawWildflower(px + 41, groundY, '#93C5FD', 3.4, -sway);
+      ctx.restore();
+    }
+
+    // 10. GOLDEN HOARD (75 Coins in One Run): Glittering Coin Stash at Base
+    if (hasHoard) {
+      ctx.save();
+      const baseX = px + (hasSpire ? 28 : 22);
+      const baseY = groundY;
+      const stash = [
+        [0, -3, 5.5, false],
+        [8, -3, 5.5, false],
+        [15, -2.5, 5, false],
+        [4, -8, 5.5, false],
+        [11, -7.5, 5, false],
+        [7.5, -13, 5.2, true]
+      ];
+      stash.forEach(([ox, oy, r, star]) => {
+        const g = ctx.createRadialGradient(baseX + ox - 1.5, baseY + oy - 1.5, 0.5, baseX + ox, baseY + oy, r);
+        if (star) {
+          g.addColorStop(0, '#E0F2FE');
+          g.addColorStop(0.55, '#38BDF8');
+          g.addColorStop(1, '#1D4ED8');
+        } else {
+          g.addColorStop(0, '#FEF9C3');
+          g.addColorStop(0.55, '#FACC15');
+          g.addColorStop(1, '#B45309');
+        }
+        ctx.fillStyle = g;
+        ctx.strokeStyle = star ? '#BAE6FD' : '#FEF08A';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(baseX + ox, baseY + oy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+      // Twinkling glint on the hoard
+      const glint = Math.max(0, Math.sin(elapsed * 3.8));
+      if (glint > 0.35) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${((glint - 0.35) * 1.4).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(baseX + 7.5, baseY - 14.5, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 11. NEST BACK WALL & INTERIOR (Cozy woven twig bowl sitting on capital)
+    const nestY = topY - 4;
+    // Soft shadow under nest on capital
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(px, topY + 2, 34, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Back rim & dark interior cup
+    ctx.fillStyle = '#5C3A21';
+    ctx.beginPath();
+    ctx.ellipse(px, nestY - 10, 35, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#3F2614';
+    ctx.beginPath();
+    ctx.ellipse(px, nestY - 8, 29, 9.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // COZY CLUTCH (250 Pipes): Soft Down Cushion & Speckled Pastel Eggs tucked beside bird
+    if (hasEggs) {
+      // Creamy feather lining
+      ctx.fillStyle = '#FEF3C7';
+      ctx.beginPath();
+      ctx.ellipse(px, nestY - 9, 27, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Left robin-egg blue speckled egg
+      ctx.save();
+      ctx.translate(px - 19, nestY - 14);
+      ctx.rotate(-0.24);
+      const e1 = ctx.createRadialGradient(-2, -3, 1, 0, 0, 9);
+      e1.addColorStop(0, '#E0F2FE');
+      e1.addColorStop(0.6, '#7DD3FC');
+      e1.addColorStop(1, '#0284C7');
+      ctx.fillStyle = e1;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 6.2, 8.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(120, 53, 15, 0.45)';
+      ctx.beginPath();
+      ctx.arc(-2, -1, 1.0, 0, Math.PI * 2);
+      ctx.arc(2, 2, 0.9, 0, Math.PI * 2);
+      ctx.arc(1, -3.5, 0.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Right blush-pink speckled egg
+      ctx.save();
+      ctx.translate(px + 20, nestY - 13);
+      ctx.rotate(0.28);
+      const e2 = ctx.createRadialGradient(-2, -3, 1, 0, 0, 9);
+      e2.addColorStop(0, '#FFF1F2');
+      e2.addColorStop(0.6, '#FBCFE8');
+      e2.addColorStop(1, '#DB2777');
+      ctx.fillStyle = e2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 5.8, 7.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(120, 53, 15, 0.4)';
+      ctx.beginPath();
+      ctx.arc(-1.5, 1.5, 0.9, 0, Math.PI * 2);
+      ctx.arc(1.8, -1.5, 1.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawStartSanctuaryFront(theme) {
+    if (!startPillar.active) return;
+
+    const px = startPillar.x;
+    const topY = PILLAR_TOP_Y;
+    const nestY = topY - 4;
+
+    const hasMeadow = hasAchievement('score_15');
+    const hasGold = hasAchievement('score_200');
+    const hasHoard = hasAchievement('run_coins_75');
+    const hasRoost = hasAchievement('skins_5');
+
+    ctx.save();
+
+    // Front woven twig bowl overlapping the bird's lower belly so it rests snugly INSIDE
+    const bowlGrad = ctx.createLinearGradient(px - 36, nestY - 10, px + 36, nestY + 10);
+    bowlGrad.addColorStop(0, '#6B4226');
+    bowlGrad.addColorStop(0.35, '#9A6338');
+    bowlGrad.addColorStop(0.7, '#7C4D2B');
+    bowlGrad.addColorStop(1, '#4E2E18');
+    ctx.fillStyle = bowlGrad;
+    ctx.beginPath();
+    ctx.moveTo(px - 36, nestY - 10);
+    ctx.quadraticCurveTo(px, nestY - 2, px + 36, nestY - 10);
+    ctx.quadraticCurveTo(px + 33, nestY + 10, px, nestY + 10);
+    ctx.quadraticCurveTo(px - 33, nestY + 10, px - 36, nestY - 10);
+    ctx.closePath();
+    ctx.fill();
+
+    // Woven interlacing twig strokes across front bowl
+    const twigs = [
+      [-34, -9, -4, 3, 2.4, '#B07B4B'],
+      [-24, -4, 18, 6, 2.2, '#5C3A21'],
+      [-10, 4, 33, -7, 2.4, '#C6925E'],
+      [-31, -2, 8, 8, 2.0, '#85532E'],
+      [4, 7, 34, -2, 2.0, '#6B4226'],
+      [-36, -6, -16, 4, 2.1, '#D4A373'],
+      [14, -4, 36, -9, 2.1, '#B07B4B']
+    ];
+    ctx.lineCap = 'round';
+    twigs.forEach(([x1, y1, x2, y2, lw, col]) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(px + x1, nestY + y1);
+      ctx.quadraticCurveTo(px + (x1 + x2) * 0.5, nestY + (y1 + y2) * 0.5 + 3.5, px + x2, nestY + y2);
+      ctx.stroke();
+    });
+
+    // Cute tiny protruding twigs on edges for organic silhouette
+    ctx.strokeStyle = '#85532E';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(px - 33, nestY - 5);
+    ctx.lineTo(px - 41, nestY - 8);
+    ctx.moveTo(px + 32, nestY - 3);
+    ctx.lineTo(px + 41, nestY - 5);
+    ctx.moveTo(px + 28, nestY + 3);
+    ctx.lineTo(px + 37, nestY + 5);
+    ctx.stroke();
+
+    // GILDED SOVEREIGN (Score 200): Shimmering Golden Straw woven through the nest rim
+    if (hasGold) {
+      ctx.strokeStyle = '#FDE047';
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(px - 33, nestY - 8);
+      ctx.quadraticCurveTo(px - 4, nestY + 2, px + 26, nestY - 5);
+      ctx.moveTo(px - 22, nestY + 2);
+      ctx.quadraticCurveTo(px + 6, nestY + 8, px + 32, nestY - 1);
+      ctx.stroke();
+    }
+
+    // MEADOW PERCH (Score 15): Tiny Blossom tucked into left nest rim
+    if (hasMeadow) {
+      drawWildflower(px - 26, nestY + 1, '#F9A8D4', 3.4, -0.35 + Math.sin(elapsed * 2.6) * 0.06);
+    }
+
+    // GOLDEN HOARD (75 Run Coins): Gleaming gold coin peeking out of right nest twigs
+    if (hasHoard) {
+      ctx.save();
+      ctx.translate(px + 25, nestY - 3);
+      ctx.rotate(0.28);
+      const cg = ctx.createLinearGradient(-6, -6, 6, 6);
+      cg.addColorStop(0, '#FEF9C3');
+      cg.addColorStop(0.5, '#FACC15');
+      cg.addColorStop(1, '#B45309');
+      ctx.fillStyle = cg;
+      ctx.strokeStyle = '#FEF08A';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // ENCHANTED ROOST (5 Skins): Silk Ribbon around Nest & Dancing Glowing Butterflies
+    if (hasRoost) {
+      // Rose-gold silk ribbon band + bow on the nest front
+      ctx.strokeStyle = '#F472B6';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(px - 31, nestY + 1);
+      ctx.quadraticCurveTo(px, nestY + 8, px + 31, nestY + 1);
+      ctx.stroke();
+
+      const bowX = px - 2;
+      const bowY = nestY + 5;
+      const tailWave = Math.sin(elapsed * 3.4) * 2.4;
+      ctx.strokeStyle = '#F9A8D4';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(bowX - 1, bowY + 1);
+      ctx.quadraticCurveTo(bowX - 7, bowY + 9, bowX - 10 + tailWave, bowY + 15);
+      ctx.moveTo(bowX + 1, bowY + 1);
+      ctx.quadraticCurveTo(bowX + 7, bowY + 9, bowX + 10 + tailWave, bowY + 15);
+      ctx.stroke();
+
+      ctx.fillStyle = '#F472B6';
+      ctx.strokeStyle = '#FDF2F8';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(bowX - 6, bowY, 6, 3.8, -0.25, 0, Math.PI * 2);
+      ctx.ellipse(bowX + 6, bowY, 6, 3.8, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#FDE047';
+      ctx.beginPath();
+      ctx.arc(bowX, bowY, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Two animated glowing butterflies fluttering peacefully around the sanctuary
+      const butterflies = [
+        { cx: px + 42, cy: nestY - 42, rx: 18, ry: 12, spd: 1.55, phase: 0, color: '#F9A8D4', edge: '#F472B6' },
+        { cx: px - 42, cy: nestY - 22, rx: 14, ry: 10, spd: 1.85, phase: 2.3, color: '#BAE6FD', edge: '#38BDF8' }
+      ];
+      butterflies.forEach((bf) => {
+        const t = elapsed * bf.spd + bf.phase;
+        const bx = bf.cx + Math.sin(t) * bf.rx;
+        const by = bf.cy + Math.sin(t * 2) * bf.ry * 0.65;
+        const flapW = 0.32 + 0.68 * Math.abs(Math.sin(elapsed * 11 + bf.phase));
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(Math.cos(t) * 0.25);
+        ctx.shadowColor = bf.edge;
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = bf.color;
+        ctx.beginPath();
+        ctx.ellipse(-3.5 * flapW, -1.5, 4.4 * flapW, 3.1, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(3.5 * flapW, -1.5, 4.4 * flapW, 3.1, 0.35, 0, Math.PI * 2);
+        ctx.ellipse(-2.5 * flapW, 2.2, 2.8 * flapW, 2.0, 0.25, 0, Math.PI * 2);
+        ctx.ellipse(2.5 * flapW, 2.2, 2.8 * flapW, 2.0, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    ctx.restore();
+  }
+
   function drawTrail() {
     if (trail.length < 2 || state !== 'playing') return;
     const skin = getSkin();
@@ -1840,53 +3228,75 @@
 
   function drawReadyOverlay() {
     if (state !== 'ready') return;
-    const bob = Math.sin(elapsed * 3.4) * 5;
+    const bob = Math.sin(elapsed * 3.1) * 4;
+    const achCount = unlockedAchievements.size;
+
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.shadowColor = 'rgba(15, 23, 42, 0.35)';
     ctx.shadowBlur = 22;
     ctx.shadowOffsetY = 6;
-    ctx.font = '900 44px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
-    const titleGrad = ctx.createLinearGradient(0, 148 + bob, 0, 200 + bob);
+    ctx.font = '900 42px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+    const titleGrad = ctx.createLinearGradient(0, 122 + bob, 0, 172 + bob);
     titleGrad.addColorStop(0, '#FFFFFF');
     titleGrad.addColorStop(1, '#FEF08A');
     ctx.fillStyle = titleGrad;
-    ctx.fillText('FLAPPY BIRD', W / 2, 174 + bob);
+    ctx.fillText('FLAPPY BIRD', W / 2, 148 + bob);
 
-    ctx.shadowBlur = 10;
-    ctx.font = '600 15px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-    ctx.fillText('Collect coins to unlock 10 skins', W / 2, 214 + bob);
-    ctx.restore();
-
-    const cy = PLAY_H * 0.72;
-    const pulse = (elapsed * 1.15) % 1;
-    ctx.save();
-    ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - pulse) * 0.65})`;
-    ctx.lineWidth = 2.5;
+    ctx.font = '700 12.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+    const subText =
+      achCount === ACHIEVEMENTS.length
+        ? '★ Sanctuary Maxed • Living Legend ★'
+        : `Sanctuary Lv. ${achCount} / ${ACHIEVEMENTS.length}  •  Build your nest`;
+    const subW = Math.min(W - 36, ctx.measureText(subText).width + 28);
+    const subY = 188 + bob;
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(W / 2, cy, 18 + pulse * 26, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(W / 2 - 86, cy - 22, 172, 44, 22);
+    ctx.roundRect(W / 2 - subW / 2, subY - 13, subW, 26, 13);
     ctx.fill();
     ctx.stroke();
 
-    ctx.font = '700 15px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+    ctx.fillText(subText, W / 2, subY + 0.5);
+    ctx.restore();
+
+    // Position the TAP TO FLY prompt gracefully in the open sky ahead of the perched bird
+    const pillW = 154;
+    const pillH = 44;
+    const cx = Math.min(W - pillW / 2 - 14, Math.max(startPillar.x + 148, W * 0.71));
+    const cy = NEST_PERCH_Y + 6;
+    const pulse = (elapsed * 1.1) % 1;
+
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 255, 255, ${((1 - pulse) * 0.6).toFixed(2)})`;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 18 + pulse * 24, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.4)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(cx - pillW / 2, cy - pillH / 2, pillW, pillH, 22);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = '800 14.5px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText('TAP TO FLY', W / 2, cy + 1);
+    ctx.fillText('TAP TO FLY  ›', cx + 2, cy + 1);
     ctx.restore();
   }
 
   function drawPausedOverlay() {
-    if (state !== 'paused' || shopOpen) return;
+    if (state !== 'paused' || isModalOpen()) return;
     ctx.save();
     ctx.fillStyle = 'rgba(9, 13, 31, 0.5)';
     ctx.fillRect(0, 0, W, H);
@@ -1915,6 +3325,10 @@
   }
 
   function getMedal(pts) {
+    if (pts >= 500) return { label: 'Astral', stops: ['#F5D0FE', '#C084FC', '#38BDF8'], glow: 'rgba(192,132,252,0.72)' };
+    if (pts >= 300) return { label: 'Sovereign', stops: ['#FEF08A', '#F43F5E', '#9F1239'], glow: 'rgba(244,63,94,0.68)' };
+    if (pts >= 200) return { label: 'Diamond', stops: ['#F0F9FF', '#38BDF8', '#0284C7'], glow: 'rgba(56,189,248,0.68)' };
+    if (pts >= 100) return { label: 'Emerald', stops: ['#D1FAE5', '#10B981', '#047857'], glow: 'rgba(16,185,129,0.6)' };
     if (pts >= 40) return { label: 'Platinum', stops: ['#F8FAFC', '#CBD5E1', '#64748B'], glow: 'rgba(226,232,240,0.55)' };
     if (pts >= 30) return { label: 'Gold', stops: ['#FEF9C3', '#FACC15', '#B45309'], glow: 'rgba(250,204,21,0.55)' };
     if (pts >= 20) return { label: 'Silver', stops: ['#F1F5F9', '#94A3B8', '#475569'], glow: 'rgba(148,163,184,0.45)' };
@@ -1938,13 +3352,14 @@
     ctx.shadowBlur = 16;
     ctx.font = '900 38px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText('Game Over', W / 2, 180);
+    ctx.fillText('Game Over', W / 2, 174);
     ctx.shadowBlur = 0;
 
+    const hasRunAch = runUnlockedAchievements.length > 0;
     const cardW = Math.min(328, W - 36);
-    const cardH = 248;
+    const cardH = hasRunAch ? 276 : 248;
     const cardX = (W - cardW) / 2;
-    const cardY = 216;
+    const cardY = 208;
 
     const cardGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
     cardGrad.addColorStop(0, 'rgba(30, 41, 59, 0.88)');
@@ -2051,7 +3466,25 @@
 
     ctx.font = '700 14px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
     ctx.fillStyle = '#FDE047';
-    ctx.fillText(`+${runCoins} Coins Collected   •   Bank: ${totalCoins}`, W / 2, cardY + 223);
+    ctx.fillText(`+${runCoins} Coins Collected   •   Bank: ${totalCoins}`, W / 2, cardY + 222);
+
+    if (hasRunAch) {
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.18)';
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(cardX + 22, cardY + 239, cardW - 44, 24, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      ctx.fillStyle = '#A7F3D0';
+      const label =
+        runUnlockedAchievements.length === 1
+          ? `✦ Nest Upgrade: ${runUnlockedAchievements[0].name}!`
+          : `✦ ${runUnlockedAchievements.length} New Sanctuary Upgrades Built!`;
+      ctx.fillText(label, W / 2, cardY + 251.5);
+    }
 
     // Side-by-side Action Pills: "Play Again" + "Shop"
     const gap = 10;
@@ -2059,7 +3492,7 @@
     const playW = Math.round(totalW * 0.62);
     const shopW = totalW - playW - gap;
     const btnH = 54;
-    const btnY = cardY + cardH + 22;
+    const btnY = cardY + cardH + 20;
 
     goPlayBtn = { x: cardX, y: btnY, w: playW, h: btnH };
     goShopBtn = { x: cardX + playW + gap, y: btnY, w: shopW, h: btnH };
@@ -2138,6 +3571,7 @@
     drawPipes(theme);
     drawCoins();
     drawGround(theme);
+    drawStartSanctuaryBack(theme);
     drawTrail();
     drawEffects();
     drawBirdSprite(ctx, getSkin(), {
@@ -2148,6 +3582,7 @@
       scale: 1,
       time: elapsed
     });
+    drawStartSanctuaryFront(theme);
     drawLiveScore();
     drawReadyOverlay();
     drawPausedOverlay();
@@ -2185,9 +3620,10 @@
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
-    if (e.code === 'Escape' && shopOpen) {
+    if (e.code === 'Escape' && isModalOpen()) {
       e.preventDefault();
-      closeShop();
+      if (shopOpen) closeShop();
+      if (achOpen) closeAchievements();
       return;
     }
     if (e.code === 'KeyS') {
@@ -2196,7 +3632,13 @@
       else openShop();
       return;
     }
-    if (shopOpen) return;
+    if (e.code === 'KeyA') {
+      e.preventDefault();
+      if (achOpen) closeAchievements();
+      else openAchievements();
+      return;
+    }
+    if (isModalOpen()) return;
 
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
       e.preventDefault();
@@ -2213,6 +3655,23 @@
       e.preventDefault();
       flap();
     }
+  });
+
+  btnAchievements.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openAchievements();
+  });
+  hudBestPill.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openAchievements();
+  });
+  btnAchClose.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeAchievements();
+  });
+  achBackdrop.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeAchievements();
   });
 
   btnShop.addEventListener('click', (e) => {
@@ -2250,6 +3709,9 @@
       togglePause();
     }
   });
+
+  // Retroactively unlock any achievements already earned by saved high scores / skins
+  evaluateAchievements({ silent: true });
 
   let lastFrame = performance.now();
   function loop(now) {
