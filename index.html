@@ -37,7 +37,7 @@
             <span id="hud-best-val" class="tabular">0</span>
           </button>
 
-          <button id="hud-coin-pill" class="hud-pill hud-stat-pill hud-coin-btn" type="button" title="Open Skin Shop" aria-label="Coins balance, tap to open skin shop">
+          <button id="hud-coin-pill" class="hud-pill hud-stat-pill hud-coin-btn" type="button" title="Open Shop" aria-label="Coins balance, tap to open shop">
             <span class="coin-emblem" aria-hidden="true"></span>
             <span id="hud-coin-val" class="tabular">0</span>
           </button>
@@ -52,7 +52,7 @@
             <span id="ach-badge" class="shop-badge ach-badge" hidden aria-hidden="true"></span>
           </button>
 
-          <button id="btn-shop" class="hud-btn hud-shop-btn" type="button" title="Open Skin Shop (S)" aria-label="Open Skin Shop">
+          <button id="btn-shop" class="hud-btn hud-shop-btn" type="button" title="Open Shop (S)" aria-label="Open Shop">
             <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
               <path d="M3 6h18"/>
@@ -61,7 +61,7 @@
             <span id="shop-badge" class="shop-badge" hidden aria-hidden="true"></span>
           </button>
 
-          <button id="btn-theme" class="hud-btn" type="button" title="Switch sky (Day / Sunset / Night)" aria-label="Switch sky theme">
+          <button id="btn-theme" class="hud-btn" type="button" title="Switch unlocked world theme" aria-label="Switch world theme">
             <svg id="theme-svg" class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4"/>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
@@ -107,7 +107,7 @@
           <div class="shop-header">
             <div>
               <h2 id="ach-title">Sanctuary &amp; Feats</h2>
-              <p class="shop-subtitle" id="ach-progress">0 / 12 Pillar &amp; Nest Upgrades</p>
+              <p class="shop-subtitle" id="ach-progress">0 / 20 Pillar &amp; Nest Upgrades</p>
             </div>
             <div class="shop-header-right">
               <div class="ach-summary-pill" id="ach-tier-pill">Nest Lv. 0</div>
@@ -130,15 +130,15 @@
         </div>
       </section>
 
-      <!-- Modern iOS Frosted Glass Skin Shop Sheet -->
+      <!-- Modern iOS Frosted Glass Shop Sheet (Birds & Worlds) -->
       <section id="shop-overlay" class="shop-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="shop-title">
         <div class="shop-backdrop" id="shop-backdrop"></div>
         <div class="shop-sheet" id="shop-sheet">
           <div class="shop-handle" aria-hidden="true"></div>
           <div class="shop-header">
             <div>
-              <h2 id="shop-title">Skin Shop</h2>
-              <p class="shop-subtitle" id="shop-progress">1 / 10 Unlocked</p>
+              <h2 id="shop-title">Shop</h2>
+              <p class="shop-subtitle" id="shop-progress">1 / 10 Birds Unlocked</p>
             </div>
             <div class="shop-header-right">
               <div class="shop-balance" aria-label="Coin balance">
@@ -151,6 +151,17 @@
                 </svg>
               </button>
             </div>
+          </div>
+
+          <div class="shop-tabs" role="tablist" aria-label="Shop categories">
+            <button id="tab-shop-skins" class="shop-tab is-active" type="button" role="tab" aria-selected="true">
+              <span>Birds</span>
+              <span id="tab-skins-dot" class="tab-dot" hidden aria-hidden="true"></span>
+            </button>
+            <button id="tab-shop-themes" class="shop-tab" type="button" role="tab" aria-selected="false">
+              <span>Worlds &amp; Pipes</span>
+              <span id="tab-themes-dot" class="tab-dot" hidden aria-hidden="true"></span>
+            </button>
           </div>
 
           <div class="shop-grid" id="shop-grid" role="list"></div>
