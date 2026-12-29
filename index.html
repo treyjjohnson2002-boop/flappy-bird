@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Flappy Bird" />
+  <meta name="theme-color" content="#0EA5E9" id="meta-theme-color" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>Flappy Bird</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="viewport-root">
+    <div class="device-stage" id="device-stage">
+      <canvas
+        id="game-canvas"
+        role="application"
+        aria-label="Flappy Bird game canvas. Tap anywhere or press Space to flap."
+        tabindex="0"
+      ></canvas>
+
+      <header class="floating-hud" aria-label="Game controls">
+        <div class="hud-pill hud-score-pill" id="hud-best-pill" aria-label="Best score">
+          <svg class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+            <path d="M4 22h16"/>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+          <span id="hud-best-val" class="tabular">0</span>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-bird" class="hud-btn" type="button" title="Switch bird style" aria-label="Switch bird style">
+            <span class="bird-dot" id="bird-swatch" aria-hidden="true"></span>
+          </button>
+
+          <button id="btn-theme" class="hud-btn" type="button" title="Switch sky (Day / Sunset / Night)" aria-label="Switch sky theme">
+            <svg id="theme-svg" class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </button>
+
+          <button id="btn-sound" class="hud-btn" type="button" title="Toggle sound (M)" aria-label="Toggle sound effects" aria-pressed="true">
+            <svg id="sound-svg" class="hud-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+          </button>
+
+          <button id="btn-pause" class="hud-btn" type="button" title="Pause (P)" aria-label="Pause game" disabled>
+            <svg id="pause-svg" class="hud-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.5"/>
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+    </div>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
