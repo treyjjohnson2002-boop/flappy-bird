@@ -15,7 +15,7 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
-const PUBLIC_FILES = new Set(['index.html', 'style.css', 'game.js', 'manifest.json', 'icon.svg']);
+const PUBLIC_FILES = new Set(['index.html', 'style.css', 'catalog.js', 'game.js', 'manifest.json', 'icon.svg']);
 
 const server = http.createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {

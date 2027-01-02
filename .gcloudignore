@@ -10,3 +10,6 @@ coverage/
 *.map
 *.d.ts
 *.tsbuildinfo
+docs/
+tests/
+.superpowers/
