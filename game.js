@@ -4680,8 +4680,122 @@
     const hasShootingStar = hasAchievement('run_stars_25');
     const hasSolstice = hasAchievement('all_themes');
     const hasRealmGems = hasAchievement('world_master');
+    const hasRunes = hasAchievement('pipes_10000');
+    const hasSkyIslands = hasAchievement('pipes_25000');
+    const hasWindChimes = hasAchievement('close_calls_75');
+    const hasPlinthPrism = hasAchievement('center_streak_15');
+    const hasGoldGarland = hasAchievement('coin_streak_25');
+    const hasCrescentMoon = hasAchievement('star_coins_250');
+    const hasMilkyWay = hasAchievement('star_coins_500');
+    const hasBonsai = hasAchievement('flights_100');
+    const hasPhoenixPlumes = hasAchievement('skins_30');
+    const hasAstrolabe = hasAchievement('worlds_10');
 
     ctx.save();
+
+    // 00A. GALAXY KEEPER (500 Star Coins): Shimmering Milky Way veil behind Sanctuary
+    if (hasMilkyWay) {
+      ctx.save();
+      const mwGrad = ctx.createRadialGradient(px, topY - 75, 14, px, topY - 50, 140);
+      mwGrad.addColorStop(0, isNight ? 'rgba(192, 132, 252, 0.24)' : 'rgba(192, 132, 252, 0.16)');
+      mwGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.12)');
+      mwGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = mwGrad;
+      ctx.beginPath();
+      ctx.ellipse(px, topY - 62, 135, 62, -0.22, 0, Math.PI * 2);
+      ctx.fill();
+      for (let i = 0; i < 10; i++) {
+        const sx = px - 86 + i * 19;
+        const sy = topY - 40 - i * 4.5 + Math.sin(elapsed * 2 + i) * 3;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.85)' : 'rgba(245, 208, 254, 0.8)';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.3 + (i % 2) * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 00B. LEGEND OF THE WIND (25,000 Total Pipes): Twin floating miniature sky-islands behind Sanctuary
+    if (hasSkyIslands) {
+      [
+        { ox: -78, oy: -64, w: 30, phase: 0 },
+        { ox: 82, oy: -78, w: 26, phase: 2.1 }
+      ].forEach((isl) => {
+        const iy = topY + isl.oy + Math.sin(elapsed * 1.4 + isl.phase) * 4.5;
+        const ix = px + isl.ox;
+        ctx.save();
+        ctx.fillStyle = isNight ? '#334155' : '#78716C';
+        ctx.beginPath();
+        ctx.moveTo(ix - isl.w * 0.5, iy);
+        ctx.lineTo(ix + isl.w * 0.5, iy);
+        ctx.lineTo(ix + isl.w * 0.16, iy + 16);
+        ctx.lineTo(ix - isl.w * 0.1, iy + 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#34D399';
+        ctx.beginPath();
+        ctx.ellipse(ix, iy, isl.w * 0.52, 4.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    // 00C. ATLAS MASTER (10 Worlds 100+): Golden Celestial Astrolabe Ring encircling pillar
+    if (hasAstrolabe) {
+      ctx.save();
+      ctx.translate(px, topY + 62);
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 62, 18, Math.sin(elapsed * 0.5) * 0.12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(103, 232, 249, 0.45)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 56, 14, -Math.sin(elapsed * 0.5) * 0.14, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 00D. NEBULA SHEPHERD (250 Star Coins): Orbiting miniature crescent moon above Sanctuary arch
+    if (hasCrescentMoon) {
+      const mAng = elapsed * 0.85;
+      const mx = px + Math.cos(mAng) * 56;
+      const my = topY - 108 + Math.sin(mAng) * 14;
+      ctx.save();
+      ctx.shadowColor = '#FEF08A';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = '#FEF9C3';
+      ctx.beginPath();
+      ctx.arc(mx, my, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = theme.sky[1];
+      ctx.beginPath();
+      ctx.arc(mx + 2.6, my - 1.5, 5.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 00E. GRAND AVIARY (30 Skins): Iridescent phoenix tail plumes fanning behind nest
+    if (hasPhoenixPlumes) {
+      ctx.save();
+      for (let i = -3; i <= 3; i++) {
+        const ang = i * 0.24 + Math.sin(elapsed * 2.2 + i) * 0.04;
+        ctx.save();
+        ctx.translate(px, topY - 10);
+        ctx.rotate(ang);
+        const pg = ctx.createLinearGradient(0, 0, 0, -48);
+        pg.addColorStop(0, 'rgba(249, 115, 22, 0.72)');
+        pg.addColorStop(0.6, 'rgba(250, 204, 21, 0.75)');
+        pg.addColorStop(1, 'rgba(103, 232, 249, 0.85)');
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.ellipse(0, -28, 4.5, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
 
     // 0A. SOLAR CITADEL (Score 750): Radiant Golden Sunbeams descending onto Sanctuary
     if (hasCitadel) {
@@ -5443,6 +5557,107 @@
       ctx.restore();
     }
 
+    // 10A. SKY TITAN (10,000 Pipes): Glowing carved celestial runes down the column
+    if (hasRunes) {
+      ctx.save();
+      const pulse = 0.55 + 0.35 * Math.sin(elapsed * 2.8);
+      ctx.strokeStyle = `rgba(103, 232, 249, ${pulse.toFixed(2)})`;
+      ctx.shadowColor = '#38BDF8';
+      ctx.shadowBlur = 7;
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 4; i++) {
+        const ry = topY + 52 + i * 36;
+        ctx.beginPath();
+        ctx.moveTo(px, ry - 6);
+        ctx.lineTo(px + 5, ry);
+        ctx.lineTo(px, ry + 6);
+        ctx.lineTo(px - 5, ry);
+        ctx.closePath();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 10B. GOLDEN TRAJECTORY (25 Coin Streak): Draped golden chain garland across column
+    if (hasGoldGarland) {
+      ctx.save();
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(px - 22, topY + 34);
+      ctx.quadraticCurveTo(px, topY + 54, px + 22, topY + 34);
+      ctx.stroke();
+      for (let i = -2; i <= 2; i++) {
+        const gx = px + i * 8;
+        const gy = topY + 44 - Math.abs(i) * 3;
+        ctx.fillStyle = '#FEF08A';
+        ctx.beginPath();
+        ctx.arc(gx, gy, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 10C. RAZOR DANCER (75 Close Calls): Swaying golden wind-chimes beneath capital
+    if (hasWindChimes) {
+      ctx.save();
+      const sway = Math.sin(elapsed * 3.1) * 3;
+      [-28, 28].forEach((ox) => {
+        ctx.strokeStyle = '#FDE047';
+        ctx.lineWidth = 1.3;
+        for (let k = -1; k <= 1; k++) {
+          const cx = px + ox + k * 3.5;
+          ctx.beginPath();
+          ctx.moveTo(cx, topY + 14);
+          ctx.lineTo(cx + sway * 0.5, topY + 26 + Math.abs(k) * 3);
+          ctx.stroke();
+        }
+      });
+      ctx.restore();
+    }
+
+    // 10D. LASER FOCUS (15 Center Streak): Radiant diamond prism inlaid in plinth center
+    if (hasPlinthPrism) {
+      ctx.save();
+      const py = groundY - 18;
+      ctx.fillStyle = '#67E8F9';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.shadowColor = '#38BDF8';
+      ctx.shadowBlur = 9;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(px, py - 8);
+      ctx.lineTo(px + 6.5, py);
+      ctx.lineTo(px, py + 8);
+      ctx.lineTo(px - 6.5, py);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 10E. CENTURY FLIER (100 Flights 10+): Twin miniature blossom bonsai trees flanking plinth
+    if (hasBonsai) {
+      [-64, 64].forEach((ox, idx) => {
+        const bx = px + ox;
+        const by = groundY - 2;
+        ctx.save();
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.quadraticCurveTo(bx + (idx === 0 ? -4 : 4), by - 14, bx + (idx === 0 ? 3 : -3), by - 24);
+        ctx.stroke();
+        ctx.fillStyle = '#F9A8D4';
+        ctx.beginPath();
+        ctx.arc(bx + (idx === 0 ? 3 : -3), by - 26, 9, 0, Math.PI * 2);
+        ctx.arc(bx + (idx === 0 ? -5 : 5), by - 21, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
     ctx.restore();
   }
 
@@ -5647,6 +5862,137 @@
         ctx.fill();
         ctx.restore();
       });
+    }
+
+    const groundY = PLAY_H;
+
+    // F1. UNTOUCHABLE (200 Close Calls): Swirling luminous wind-ribbon currents around column
+    if (hasAchievement('close_calls_200')) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+      ctx.lineWidth = 1.8;
+      for (let w = 0; w < 2; w++) {
+        ctx.beginPath();
+        for (let t = 0; t <= 12; t++) {
+          const f = t / 12;
+          const wy = topY + 28 + f * 170;
+          const wx = px + Math.sin(elapsed * 3.4 + f * Math.PI * 2 + w * Math.PI) * 34;
+          if (t === 0) ctx.moveTo(wx, wy);
+          else ctx.lineTo(wx, wy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // F2. SANCTUARY PATRON (5,000 Coins Spent): Twin lit golden braziers with flickering flame
+    if (hasAchievement('shop_patron_5000')) {
+      [-52, 52].forEach((ox, idx) => {
+        const bx = px + ox;
+        const by = groundY - 2;
+        ctx.save();
+        ctx.fillStyle = '#CA8A04';
+        ctx.strokeStyle = '#FEF08A';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(bx - 7, by - 12);
+        ctx.lineTo(bx + 7, by - 12);
+        ctx.lineTo(bx + 4, by);
+        ctx.lineTo(bx - 4, by);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        const fl = Math.sin(elapsed * 11 + idx * 2) * 2.2;
+        ctx.shadowColor = '#F97316';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = '#F97316';
+        ctx.beginPath();
+        ctx.moveTo(bx - 5, by - 12);
+        ctx.quadraticCurveTo(bx, by - 28 + fl, bx + 5, by - 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#FEF9C3';
+        ctx.beginPath();
+        ctx.moveTo(bx - 2.4, by - 12);
+        ctx.quadraticCurveTo(bx, by - 22 + fl * 0.6, bx + 2.4, by - 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    // F3. SOVEREIGN TREASURY (500 Run Coins): Jeweled ruby & sapphire chalices at base
+    if (hasAchievement('run_coins_500')) {
+      [
+        { ox: -34, gem: '#F43F5E' },
+        { ox: 34, gem: '#38BDF8' }
+      ].forEach(({ ox, gem }) => {
+        const cx = px + ox;
+        const cy = groundY - 2;
+        ctx.save();
+        ctx.fillStyle = '#FACC15';
+        ctx.fillRect(cx - 4, cy - 3, 8, 3);
+        ctx.fillRect(cx - 1.2, cy - 9, 2.4, 6);
+        ctx.beginPath();
+        ctx.arc(cx, cy - 11, 4.5, 0, Math.PI);
+        ctx.fill();
+        ctx.fillStyle = gem;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 10, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    // F4. MASTER OF TRIALS (100+ in all 4 Challenge Modes): 4 elemental trial mini-banners
+    if (hasAchievement('challenge_conqueror')) {
+      const trialBanners = [
+        { ox: -80, color: '#FACC15' },
+        { ox: -42, color: '#F43F5E' },
+        { ox: 42, color: '#22D3EE' },
+        { ox: 80, color: '#F59E0B' }
+      ];
+      trialBanners.forEach((tb, idx) => {
+        const bx = px + tb.ox;
+        const by = groundY - 2;
+        const wave = Math.sin(elapsed * 3.8 + idx) * 2;
+        ctx.save();
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx, by - 34);
+        ctx.stroke();
+        ctx.fillStyle = tb.color;
+        ctx.beginPath();
+        ctx.moveTo(bx, by - 34);
+        ctx.lineTo(bx + 10 + wave, by - 29);
+        ctx.lineTo(bx, by - 23);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    // F5. AVIAN CURATOR (15 Skins): Luminous miniature spirit-birds circling sanctuary arch
+    if (hasAchievement('skins_15')) {
+      for (let i = 0; i < 3; i++) {
+        const ang = elapsed * 1.4 + (i * Math.PI * 2) / 3;
+        const sx = px + Math.cos(ang) * 52;
+        const sy = nestY - 56 + Math.sin(ang) * 14;
+        const flap = Math.sin(elapsed * 12 + i * 2) * 2.4;
+        ctx.save();
+        ctx.strokeStyle = i === 0 ? '#FEF08A' : i === 1 ? '#67E8F9' : '#F9A8D4';
+        ctx.shadowColor = ctx.strokeStyle;
+        ctx.shadowBlur = 7;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(sx - 5, sy + flap);
+        ctx.quadraticCurveTo(sx - 2, sy - 3, sx, sy);
+        ctx.quadraticCurveTo(sx + 2, sy - 3, sx + 5, sy + flap);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     ctx.restore();

@@ -58,3 +58,33 @@ test('all 10 wing companions render cleanly', () => {
     assert.ok(cctx.getOpCount() > 2, `Expected companion draw ops for ${comp.id}`);
   }
 });
+
+test('Sanctuary renders 0, 20, and all 35 upgrades with increasing visual layers', () => {
+  const { hook, elementsById } = bootGameSandbox();
+  const mainCtx = elementsById.get('game-canvas')._ctx;
+  const theme = catalog.THEMES.day;
+
+  const orig20 = catalog.SANCTUARY_ACHIEVEMENTS.slice(0, 20).map((a) => a.id);
+  const all35 = catalog.SANCTUARY_ACHIEVEMENTS.map((a) => a.id);
+
+  hook.setAchievements([]);
+  mainCtx.resetOpCount();
+  hook.drawStartSanctuaryBack(theme);
+  hook.drawStartSanctuaryFront(theme);
+  const ops0 = mainCtx.getOpCount();
+
+  hook.setAchievements(orig20);
+  mainCtx.resetOpCount();
+  hook.drawStartSanctuaryBack(theme);
+  hook.drawStartSanctuaryFront(theme);
+  const ops20 = mainCtx.getOpCount();
+
+  hook.setAchievements(all35);
+  mainCtx.resetOpCount();
+  hook.drawStartSanctuaryBack(theme);
+  hook.drawStartSanctuaryFront(theme);
+  const ops35 = mainCtx.getOpCount();
+
+  assert.ok(ops20 > ops0, `Expected 20 upgrades (${ops20}) > 0 upgrades (${ops0})`);
+  assert.ok(ops35 > ops20 + 60, `Expected 35 upgrades (${ops35}) to add substantial draw ops over 20 (${ops20})`);
+});
