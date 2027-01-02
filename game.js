@@ -503,7 +503,8 @@
         dirty = true;
       }
       const activeThemeKey = THEME_ORDER[themeIndex];
-      if ((stats.themeBest[activeThemeKey] || 0) < bestScore) {
+      const hasAnyThemeBest = THEME_ORDER.some((k) => (stats.themeBest[k] || 0) > 0);
+      if (!hasAnyThemeBest && (stats.themeBest[activeThemeKey] || 0) < bestScore) {
         stats.themeBest[activeThemeKey] = bestScore;
         dirty = true;
       }
@@ -2303,6 +2304,27 @@
         targetCtx.stroke();
         targetCtx.restore();
       }
+      if (theme.celestial.blackHole) {
+        targetCtx.save();
+        targetCtx.strokeStyle = '#67E8F9';
+        targetCtx.lineWidth = 1.4;
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy, cr, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.translate(cx, cy);
+        targetCtx.rotate(-0.24);
+        targetCtx.strokeStyle = 'rgba(192, 132, 252, 0.85)';
+        targetCtx.lineWidth = 2.6;
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, 0, cr * 2.0, cr * 0.48, 0, 0, Math.PI * 2);
+        targetCtx.stroke();
+        targetCtx.strokeStyle = 'rgba(103, 232, 249, 0.85)';
+        targetCtx.lineWidth = 1.2;
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, 0, cr * 1.75, cr * 0.34, 0, 0, Math.PI);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
     }
 
     // Distant mountains
@@ -2380,6 +2402,56 @@
       } else if (theme.pipeStyle === 'ice' && isCap) {
         targetCtx.fillStyle = 'rgba(240, 249, 255, 0.8)';
         targetCtx.fillRect(x + 3, y + 2, rw - 6, 2);
+      } else if (theme.pipeStyle === 'bamboo') {
+        targetCtx.fillStyle = isCap ? '#FACC15' : 'rgba(20, 83, 45, 0.6)';
+        targetCtx.fillRect(x + 1, y + rh * 0.5 - 1, rw - 2, 2);
+      } else if (theme.pipeStyle === 'coral_marble') {
+        targetCtx.fillStyle = isCap ? 'rgba(251, 113, 133, 0.85)' : 'rgba(8, 51, 68, 0.25)';
+        if (isCap) targetCtx.fillRect(x + 1, y + 2, rw - 2, 2.5);
+        else targetCtx.fillRect(x + rw * 0.42, y, 2.5, rh);
+      } else if (theme.pipeStyle === 'crystal') {
+        targetCtx.strokeStyle = 'rgba(245, 208, 254, 0.8)';
+        targetCtx.lineWidth = 1;
+        targetCtx.beginPath();
+        targetCtx.moveTo(x + 2, y + rh * 0.35);
+        targetCtx.lineTo(x + rw * 0.5, y + rh * 0.68);
+        targetCtx.lineTo(x + rw - 2, y + rh * 0.35);
+        targetCtx.stroke();
+      } else if (theme.pipeStyle === 'brass') {
+        targetCtx.fillStyle = '#FDE68A';
+        targetCtx.beginPath();
+        targetCtx.arc(x + 5, y + rh * 0.5, 1.3, 0, Math.PI * 2);
+        targetCtx.arc(x + rw - 5, y + rh * 0.5, 1.3, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else if (theme.pipeStyle === 'olympus') {
+        targetCtx.fillStyle = isCap ? '#FACC15' : 'rgba(100, 116, 139, 0.3)';
+        if (isCap) targetCtx.fillRect(x + 1, y + 2, rw - 2, 2);
+        else targetCtx.fillRect(x + rw * 0.35, y, 2.5, rh);
+      } else if (theme.pipeStyle === 'candy') {
+        targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+        targetCtx.lineWidth = 2.6;
+        targetCtx.beginPath();
+        targetCtx.moveTo(x + 1, y + rh * 0.25);
+        targetCtx.lineTo(x + rw - 1, y + rh * 0.75);
+        targetCtx.stroke();
+      } else if (theme.pipeStyle === 'stormsteel') {
+        targetCtx.strokeStyle = '#7DD3FC';
+        targetCtx.lineWidth = 1.1;
+        targetCtx.beginPath();
+        targetCtx.moveTo(x + rw * 0.4, y + 1);
+        targetCtx.lineTo(x + rw * 0.62, y + rh * 0.5);
+        targetCtx.lineTo(x + rw * 0.38, y + rh - 1);
+        targetCtx.stroke();
+      } else if (theme.pipeStyle === 'singularity') {
+        targetCtx.fillStyle = isCap ? '#E879F9' : '#67E8F9';
+        if (isCap) {
+          targetCtx.beginPath();
+          targetCtx.arc(x + rw / 2, y + rh / 2, 2.2, 0, Math.PI * 2);
+          targetCtx.fill();
+        } else {
+          targetCtx.fillRect(x + 3, y, 1.6, rh);
+          targetCtx.fillRect(x + rw - 4.6, y, 1.6, rh);
+        }
       }
 
       targetCtx.strokeStyle = theme.pipeRim;

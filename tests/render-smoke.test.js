@@ -35,6 +35,29 @@ test('all 16 worlds render sky, skyline, motes, pipes, and preview cleanly', () 
     hook.drawModernPipeRect(120, 100, 68, 220, 8, theme, true, false);
     hook.drawModernPipeRect(120, 130, 68, 190, 0, theme, false, false);
   }
+  const plainRef = {
+    ...catalog.THEMES.day,
+    pipeStyle: 'classic',
+    moteStyle: 'default',
+    stars: false,
+    aurora: false
+  };
+  const refCtx = createStrictMockCtx();
+  hook.drawThemePreview(refCtx, plainRef, 160, 100);
+  const plainOps = refCtx.getOpCount();
+
+  for (const id of catalog.THEME_ORDER.slice(8)) {
+    const theme = catalog.THEMES[id];
+    const tOnlyPipe = { ...plainRef, pipeStyle: theme.pipeStyle };
+    const pOnlyCtx = createStrictMockCtx();
+    hook.drawThemePreview(pOnlyCtx, tOnlyPipe, 160, 100);
+    assert.ok(pOnlyCtx.getOpCount() > plainOps, `Expected drawThemePreview custom pipeStyle ops for ${id} (${theme.pipeStyle})`);
+  }
+
+  const bhOnly = { ...plainRef, celestial: catalog.THEMES.void_singularity.celestial };
+  const bhCtx = createStrictMockCtx();
+  hook.drawThemePreview(bhCtx, bhOnly, 160, 100);
+  assert.ok(bhCtx.getOpCount() > plainOps + 5, 'Expected drawThemePreview blackHole accretion disk ops for void_singularity');
 });
 
 test('all 12 flight trails render preview cleanly', () => {

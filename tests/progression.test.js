@@ -55,9 +55,26 @@ test('veteran save migration preserves progress and backfills new stats cleanly'
   assert.equal(snap.activeModeId, 'classic');
   // Retroactive unlock: skins_15 should unlock since 20 skins are owned
   assert.ok(snap.unlockedAchievements.includes('skins_15'));
+  // Existing per-theme best must NOT be overwritten by Classic bestScore
+  assert.equal(snap.stats.themeBest.nebula, 260);
   // Classic 750 & 1000 still locked
   assert.ok(!snap.unlockedAchievements.includes('score_750'));
   assert.ok(!snap.unlockedAchievements.includes('score_1000'));
+});
+
+test('reloading with a newly equipped world does not backfill Classic bestScore into its themeBest', () => {
+  const { hook } = bootGameSandbox({
+    flappy_modern_best_v2: '650',
+    flappy_modern_theme_v2: 'emerald_jungle',
+    flappy_modern_unlocked_themes_v1: JSON.stringify(['day', 'sunset', 'night', 'emerald_jungle']),
+    flappy_modern_stats_v1: JSON.stringify({
+      totalPipes: 1200,
+      themeBest: { day: 650, sunset: 120, night: 90, emerald_jungle: 0 }
+    })
+  });
+  const snap = hook.getSnapshot();
+  assert.equal(snap.stats.themeBest.emerald_jungle, 0);
+  assert.equal(snap.stats.themeBest.day, 650);
 });
 
 test('Classic PB and Classic score achievements remain strictly isolated from Challenge Modes', () => {
