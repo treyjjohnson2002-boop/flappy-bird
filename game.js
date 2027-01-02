@@ -52,1145 +52,31 @@
   const STORAGE_KEY_STATS = 'flappy_modern_stats_v1';
   const STORAGE_KEY_ACH_UNSEEN = 'flappy_modern_ach_unseen_v1';
   const STORAGE_KEY_UNLOCKED_THEMES = 'flappy_modern_unlocked_themes_v1';
+  const STORAGE_KEY_UNLOCKED_TRAILS = 'flappy_modern_unlocked_trails_v1';
+  const STORAGE_KEY_TRAIL_ID = 'flappy_modern_trail_id_v1';
+  const STORAGE_KEY_UNLOCKED_COMPANIONS = 'flappy_modern_unlocked_companions_v1';
+  const STORAGE_KEY_COMPANION_ID = 'flappy_modern_companion_id_v1';
+  const STORAGE_KEY_MODE = 'flappy_modern_mode_v1';
 
-  // 20 distinct cosmetic skins (10 coin-purchasable Shop Birds + 10 Achievement Birds) with unique accessories & trails
-  const BIRD_SKINS = [
-    {
-      id: 'solar',
-      name: 'Solar Classic',
-      tier: 'starter',
-      price: 0,
-      top: '#FEF08A',
-      mid: '#FACC15',
-      deep: '#EA580C',
-      wing: '#FFFBEB',
-      wingEdge: '#FDE68A',
-      beakTop: '#FDBA74',
-      beakMid: '#F97316',
-      beakDeep: '#C2410C',
-      trail: 'rgba(254, 240, 138, 0.55)',
-      glow: 'rgba(250, 204, 21, 0.45)',
-      accessory: 'crest'
-    },
-    {
-      id: 'glacier',
-      name: 'Glacier Frost',
-      tier: 'rare',
-      price: 10,
-      top: '#E0F2FE',
-      mid: '#38BDF8',
-      deep: '#0369A1',
-      wing: '#F0F9FF',
-      wingEdge: '#BAE6FD',
-      beakTop: '#BAE6FD',
-      beakMid: '#0EA5E9',
-      beakDeep: '#075985',
-      trail: 'rgba(186, 230, 253, 0.62)',
-      glow: 'rgba(56, 189, 248, 0.5)',
-      accessory: 'ice'
-    },
-    {
-      id: 'coral',
-      name: 'Coral Sunset',
-      tier: 'rare',
-      price: 15,
-      top: '#FFE4E6',
-      mid: '#FB7185',
-      deep: '#BE123C',
-      wing: '#FFF1F2',
-      wingEdge: '#FECDD3',
-      beakTop: '#FDE68A',
-      beakMid: '#F59E0B',
-      beakDeep: '#B45309',
-      trail: 'rgba(254, 205, 211, 0.58)',
-      glow: 'rgba(251, 113, 133, 0.48)',
-      accessory: 'crest'
-    },
-    {
-      id: 'jade',
-      name: 'Emerald Sprout',
-      tier: 'rare',
-      price: 20,
-      top: '#D1FAE5',
-      mid: '#34D399',
-      deep: '#047857',
-      wing: '#ECFDF5',
-      wingEdge: '#A7F3D0',
-      beakTop: '#FEF08A',
-      beakMid: '#F59E0B',
-      beakDeep: '#B45309',
-      trail: 'rgba(167, 243, 208, 0.6)',
-      glow: 'rgba(52, 211, 153, 0.48)',
-      accessory: 'leaf'
-    },
-    {
-      id: 'neon',
-      name: 'Neon Pulse',
-      tier: 'epic',
-      price: 30,
-      top: '#67E8F9',
-      mid: '#4F46E5',
-      deep: '#1E1B4B',
-      wing: '#F472B6',
-      wingEdge: '#DB2777',
-      beakTop: '#67E8F9',
-      beakMid: '#06B6D4',
-      beakDeep: '#0E7490',
-      trail: 'rgba(244, 114, 182, 0.65)',
-      glow: 'rgba(34, 211, 238, 0.6)',
-      accessory: 'neon'
-    },
-    {
-      id: 'bubblegum',
-      name: 'Cotton Cloud',
-      tier: 'epic',
-      price: 40,
-      top: '#FDF2F8',
-      mid: '#F472B6',
-      deep: '#9333EA',
-      wing: '#FCE7F3',
-      wingEdge: '#FBCFE8',
-      beakTop: '#FEF08A',
-      beakMid: '#FBBF24',
-      beakDeep: '#D97706',
-      trail: 'rgba(249, 168, 212, 0.65)',
-      glow: 'rgba(244, 114, 182, 0.5)',
-      accessory: 'bow'
-    },
-    {
-      id: 'royal',
-      name: 'Royal Majesty',
-      tier: 'epic',
-      price: 55,
-      top: '#E9D5FF',
-      mid: '#9333EA',
-      deep: '#4C1D95',
-      wing: '#FEF9C3',
-      wingEdge: '#FACC15',
-      beakTop: '#FEF08A',
-      beakMid: '#EAB308',
-      beakDeep: '#A16207',
-      trail: 'rgba(250, 204, 21, 0.62)',
-      glow: 'rgba(168, 85, 247, 0.55)',
-      accessory: 'crown'
-    },
-    {
-      id: 'mecha',
-      name: 'Cyber Mecha',
-      tier: 'epic',
-      price: 75,
-      top: '#F8FAFC',
-      mid: '#94A3B8',
-      deep: '#334155',
-      wing: '#CBD5E1',
-      wingEdge: '#64748B',
-      beakTop: '#38BDF8',
-      beakMid: '#0284C7',
-      beakDeep: '#0C4A6E',
-      trail: 'rgba(56, 189, 248, 0.68)',
-      glow: 'rgba(56, 189, 248, 0.55)',
-      accessory: 'visor'
-    },
-    {
-      id: 'phoenix',
-      name: 'Inferno Phoenix',
-      tier: 'legendary',
-      price: 100,
-      top: '#FEF08A',
-      mid: '#F97316',
-      deep: '#991B1B',
-      wing: '#FDE047',
-      wingEdge: '#EF4444',
-      beakTop: '#FEF9C3',
-      beakMid: '#FACC15',
-      beakDeep: '#CA8A04',
-      trail: 'rgba(251, 146, 60, 0.72)',
-      glow: 'rgba(249, 115, 22, 0.65)',
-      accessory: 'flame'
-    },
-    {
-      id: 'cosmic',
-      name: 'Cosmic Astral',
-      tier: 'legendary',
-      price: 150,
-      top: '#C084FC',
-      mid: '#312E81',
-      deep: '#090D1F',
-      wing: '#38BDF8',
-      wingEdge: '#818CF8',
-      beakTop: '#FEF08A',
-      beakMid: '#FACC15',
-      beakDeep: '#B45309',
-      trail: 'rainbow',
-      glow: 'rgba(192, 132, 252, 0.65)',
-      accessory: 'halo'
-    },
-    // 10 Exclusive Achievement-Unlocked Bird Skins (each unlocked by its matching Skin Feat)
-    {
-      id: 'aviator',
-      name: 'Ace Aviator',
-      tier: 'rare',
-      price: 0,
-      unlockType: 'achievement',
-      achievementId: 'skin_ach_flights_25',
-      top: '#FDE68A',
-      mid: '#D97706',
-      deep: '#78350F',
-      wing: '#FFFBEB',
-      wingEdge: '#F59E0B',
-      beakTop: '#FDE68A',
-      beakMid: '#F59E0B',
-      beakDeep: '#92400E',
-      trail: 'rgba(255, 251, 235, 0.66)',
-      glow: 'rgba(245, 158, 11, 0.5)',
-      accessory: 'aviator'
-    },
-    {
-      id: 'midas',
-      name: 'Gilded Midas',
-      tier: 'rare',
-      price: 0,
-      unlockType: 'achievement',
-      achievementId: 'skin_ach_coin_streak_15',
-      top: '#FEFCE8',
-      mid: '#FACC15',
-      deep: '#A16207',
-      wing: '#FEF9C3',
-      wingEdge: '#CA8A04',
-      beakTop: '#FEF9C3',
-      beakMid: '#EAB308',
-      beakDeep: '#854D0E',
-      trail: 'gold_shimmer',
-      glow: 'rgba(250, 204, 21, 0.68)',
-      accessory: 'midas'
-    },
-    {
-      id: 'samurai',
-      name: 'Ronin Blade',
-      tier: 'epic',
-      price: 0,
-      unlockType: 'achievement',
-      achievementId: 'skin_ach_precision_10',
-      top: '#FFF1F2',
-      mid: '#E11D48',
-      deep: '#4C0519',
-      wing: '#475569',
-      wingEdge: '#0F172A',
-      beakTop: '#FEF08A',
-      beakMid: '#EAB308',
-      beakDeep: '#92400E',
-      trail: 'rgba(244, 63, 94, 0.72)',
-      glow: 'rgba(225, 29, 72, 0.56)',
-      accessory: 'samurai'
-    },
-    {
-      id: 'phantom',
-      name: 'Spectral Wraith',
-      tier: 'epic',
-      price: 0,
-      unlockType: 'achievement',
-      achievementId: 'skin_ach_close_calls_30',
-      top: '#ECFEFF',
-      mid: '#22D3EE',
-      deep: '#4C1D95',
-      wing: '#A5F3FC',
-      wingEdge: '#8B5CF6',
-      beakTop: '#CFFAFE',
-      beakMid: '#38BDF8',
-      beakDeep: '#4338CA',
-      trail: 'spectral',
-      glow: 'rgba(34, 211, 238, 0.68)',
-      accessory: 'phantom'
-    },
-    {
-      id: 'jade_wyrm',
-      name: 'Jade Wyrm',
-      tier: 'epic',
-      price: 0,
-      unlockType: 'achievement',
-      achievementId: 'skin_ach_lifetime_coins_500',
-      top: '#A7F3D0',
-      mid: '#10B981',
-      deep: '#064E3B',
-      wing: '#6EE7B7',
-      wingEdge: '#047857',
-      beakTop: '#FEF08A',
-      beakMid: '#F59E0B',
-      beakDeep: '#92400E',
-      trail: 'rgba(52, 211, 153, 0.72)',
-      glow: 'rgba(16, 185, 129, 0.62)',
-      accessory: 'wyrm'
-    },
-    {
-      id: 'eclipse',
-      name: 'Solar Eclipse',
-      tier: 'legendary',
-      price: 0,
-      unlockType: 'achievement',
-      achievementId: 'skin_ach_dark_200',
-      top: '#312E81',
-      mid: '#0F172A',
-      deep: '#020617',
-      wing: '#1E1B4B',
-      wingEdge: '#F97316',
-      beakTop: '#FEF08A',
-      beakMid: '#F97316',
-      beakDeep: '#9A3412',
-      trail: 'eclipse',
-      glow: 'rgba(249, 115, 22, 0.75)',
-      accessory: 'eclipse'
-    },
-    {
-      id: 'valkyrie',
-      name: 'Tempest Valkyrie',
-      tier: 'legendary',
-      price: 0,
-      unlockType: 'achievement',
-      achievementId: 'skin_ach_score_400',
-      top: '#F0F9FF',
-      mid: '#0284C7',
-      deep: '#1E1B4B',
-      wing: '#F8FAFC',
-      wingEdge: '#38BDF8',
-      beakTop: '#FEF9C3',
-      beakMid: '#FACC15',
-      beakDeep: '#B45309',
-      trail: 'lightning',
-      glow: 'rgba(56, 189, 248, 0.72)',
-      accessory: 'valkyrie'
-    },
-    {
-      id: 'kitsune',
-      name: 'Kitsune Blossom',
-      tier: 'legendary',
-      price: 0,
-      unlockType: 'achievement',
-      achievementId: 'skin_ach_worlds_200',
-      top: '#FFFFFF',
-      mid: '#FCE7F3',
-      deep: '#EC4899',
-      wing: '#FFF1F2',
-      wingEdge: '#F472B6',
-      beakTop: '#FDE68A',
-      beakMid: '#FB7185',
-      beakDeep: '#BE123C',
-      trail: 'sakura',
-      glow: 'rgba(244, 114, 182, 0.64)',
-      accessory: 'kitsune'
-    },
-    {
-      id: 'magma_titan',
-      name: 'Magma Warden',
-      tier: 'mythic',
-      price: 0,
-      unlockType: 'achievement',
-      achievementId: 'skin_ach_pipes_2500',
-      top: '#57534E',
-      mid: '#292524',
-      deep: '#0C0A09',
-      wing: '#44403C',
-      wingEdge: '#EA580C',
-      beakTop: '#FEF08A',
-      beakMid: '#F97316',
-      beakDeep: '#B91C1C',
-      trail: 'magma',
-      glow: 'rgba(234, 88, 12, 0.72)',
-      accessory: 'magma'
-    },
-    {
-      id: 'prism_seraph',
-      name: 'Prism Seraph',
-      tier: 'apex',
-      price: 0,
-      unlockType: 'achievement',
-      achievementId: 'skin_ach_score_600',
-      top: '#FFFFFF',
-      mid: '#E0F2FE',
-      deep: '#A855F7',
-      wing: '#FEF9C3',
-      wingEdge: '#67E8F9',
-      beakTop: '#FEF9C3',
-      beakMid: '#FACC15',
-      beakDeep: '#C084FC',
-      trail: 'prism',
-      glow: 'rgba(103, 232, 249, 0.78)',
-      accessory: 'seraph'
-    }
-  ];
-
-  // 30 Achievements: 20 Sanctuary Achievements (building visual layers onto the starting pillar & nest)
-  // + 10 Skin Feats (each permanently unlocking an exclusive bird skin), tuned for high-skill players up to 1,000+!
-  const ACHIEVEMENTS = [
-    {
-      id: 'score_15',
-      name: 'Meadow Perch',
-      icon: '🌼',
-      tier: 'starter',
-      desc: 'Score 15 in a single flight',
-      visualLabel: 'Adds mossy base & wildflowers',
-      toastVisual: 'Wildflowers added to your pillar & nest',
-      reward: 5,
-      check: (c) => c.peakScore >= 15,
-      progress: (c) => ({ current: Math.min(15, c.peakScore), target: 15, label: `${Math.min(15, c.peakScore)} / 15` })
-    },
-    {
-      id: 'score_50',
-      name: 'Marble Spire',
-      icon: '🏛️',
-      tier: 'rare',
-      desc: 'Score 50 in a single flight',
-      visualLabel: 'Carves fluted column & stepped plinth',
-      toastVisual: 'Fluted marble stonework carved on pillar',
-      reward: 10,
-      check: (c) => c.peakScore >= 50,
-      progress: (c) => ({ current: Math.min(50, c.peakScore), target: 50, label: `${Math.min(50, c.peakScore)} / 50` })
-    },
-    {
-      id: 'score_100',
-      name: 'Verdant Climb',
-      icon: '🌿',
-      tier: 'rare',
-      desc: 'Score 100 in a single flight',
-      visualLabel: 'Grows climbing ivy & blossoms on pillar',
-      toastVisual: 'Blooming emerald vines added to pillar',
-      reward: 20,
-      check: (c) => c.peakScore >= 100,
-      progress: (c) => ({ current: Math.min(100, c.peakScore), target: 100, label: `${Math.min(100, c.peakScore)} / 100` })
-    },
-    {
-      id: 'score_200',
-      name: 'Gilded Sovereign',
-      icon: '👑',
-      tier: 'epic',
-      desc: 'Score 200 in a single flight',
-      visualLabel: 'Gilds pillar trim & weaves gold into nest',
-      toastVisual: 'Gold trim & gilded nest unlocked',
-      reward: 35,
-      check: (c) => c.peakScore >= 200,
-      progress: (c) => ({ current: Math.min(200, c.peakScore), target: 200, label: `${Math.min(200, c.peakScore)} / 200` })
-    },
-    {
-      id: 'score_300',
-      name: 'Sky Empress',
-      icon: '🚩',
-      tier: 'legendary',
-      desc: 'Score 300 in a single flight',
-      visualLabel: 'Hangs swaying royal crimson & gold banner',
-      toastVisual: 'Royal tapestry banner added to pillar',
-      reward: 50,
-      check: (c) => c.peakScore >= 300,
-      progress: (c) => ({ current: Math.min(300, c.peakScore), target: 300, label: `${Math.min(300, c.peakScore)} / 300` })
-    },
-    {
-      id: 'score_500',
-      name: 'Mythic Ascension',
-      icon: '✨',
-      tier: 'mythic',
-      desc: 'Score 500 in a single flight',
-      visualLabel: 'Raises celestial starlight arch & halo',
-      toastVisual: 'Celestial sanctuary arch raised above nest',
-      reward: 100,
-      check: (c) => c.peakScore >= 500,
-      progress: (c) => ({ current: Math.min(500, c.peakScore), target: 500, label: `${Math.min(500, c.peakScore)} / 500` })
-    },
-    {
-      id: 'score_750',
-      name: 'Solar Citadel',
-      icon: '☀️',
-      tier: 'mythic',
-      desc: 'Score 750 in a single flight',
-      visualLabel: 'Casts golden sunbeams & floating rune halo',
-      toastVisual: 'Radiant sunbeams & rune halo added to pillar',
-      reward: 125,
-      check: (c) => c.peakScore >= 750,
-      progress: (c) => ({ current: Math.min(750, c.peakScore), target: 750, label: `${Math.min(750, c.peakScore)} / 750` })
-    },
-    {
-      id: 'score_1000',
-      name: 'Immortal Apex',
-      icon: '💎',
-      tier: 'apex',
-      desc: 'Score 1,000 in a single flight',
-      visualLabel: 'Levitates a prismatic diamond crest above arch',
-      toastVisual: 'Levitating prismatic diamond crest unlocked',
-      reward: 200,
-      check: (c) => c.peakScore >= 1000,
-      progress: (c) => ({
-        current: Math.min(1000, c.peakScore),
-        target: 1000,
-        label: `${Math.min(1000, c.peakScore).toLocaleString()} / 1,000`
-      })
-    },
-    {
-      id: 'pipes_250',
-      name: 'Cozy Clutch',
-      icon: '🥚',
-      tier: 'rare',
-      desc: 'Clear 250 total pipes across all runs',
-      visualLabel: 'Lines nest with down & speckled pastel eggs',
-      toastVisual: 'Speckled eggs & feather cushion added',
-      reward: 15,
-      check: (c) => c.stats.totalPipes >= 250,
-      progress: (c) => ({
-        current: Math.min(250, c.stats.totalPipes),
-        target: 250,
-        label: `${Math.min(250, c.stats.totalPipes)} / 250`
-      })
-    },
-    {
-      id: 'pipes_1000',
-      name: 'Winged Monument',
-      icon: '🪽',
-      tier: 'legendary',
-      desc: 'Clear 1,000 total pipes across all runs',
-      visualLabel: 'Sculpts marble & gold wings onto pillar',
-      toastVisual: 'Sculpted angel wings added to pillar',
-      reward: 40,
-      check: (c) => c.stats.totalPipes >= 1000,
-      progress: (c) => ({
-        current: Math.min(1000, c.stats.totalPipes),
-        target: 1000,
-        label: `${Math.min(1000, c.stats.totalPipes).toLocaleString()} / 1,000`
-      })
-    },
-    {
-      id: 'pipes_5000',
-      name: 'Eternal Odyssey',
-      icon: '⚡',
-      tier: 'mythic',
-      desc: 'Clear 5,000 total pipes across all runs',
-      visualLabel: 'Raises twin glowing sentinel obelisks',
-      toastVisual: 'Twin sentinel obelisks raised beside pillar',
-      reward: 100,
-      check: (c) => c.stats.totalPipes >= 5000,
-      progress: (c) => ({
-        current: Math.min(5000, c.stats.totalPipes),
-        target: 5000,
-        label: `${Math.min(5000, c.stats.totalPipes).toLocaleString()} / 5,000`
-      })
-    },
-    {
-      id: 'run_coins_75',
-      name: 'Golden Hoard',
-      icon: '🪙',
-      tier: 'epic',
-      desc: 'Collect 75 coins in a single flight',
-      visualLabel: 'Piles glittering treasure at pillar & nest',
-      toastVisual: 'Glittering coin hoard added to base & nest',
-      reward: 25,
-      check: (c) => c.peakRunCoins >= 75,
-      progress: (c) => ({ current: Math.min(75, c.peakRunCoins), target: 75, label: `${Math.min(75, c.peakRunCoins)} / 75` })
-    },
-    {
-      id: 'run_coins_150',
-      name: "Dragon's Vault",
-      icon: '💰',
-      tier: 'legendary',
-      desc: 'Collect 150 coins in a single flight',
-      visualLabel: 'Places a jeweled treasure chest at pillar base',
-      toastVisual: 'Jeweled treasure chest placed beside pillar',
-      reward: 75,
-      check: (c) => c.peakRunCoins >= 150,
-      progress: (c) => ({ current: Math.min(150, c.peakRunCoins), target: 150, label: `${Math.min(150, c.peakRunCoins)} / 150` })
-    },
-    {
-      id: 'run_coins_300',
-      name: 'Midas Ascension',
-      icon: '🏆',
-      tier: 'apex',
-      desc: 'Collect 300 coins in a single flight',
-      visualLabel: 'Radiates golden aura & rising gold sparks',
-      toastVisual: 'Midas golden aura awakened around your nest',
-      reward: 150,
-      check: (c) => c.peakRunCoins >= 300,
-      progress: (c) => ({ current: Math.min(300, c.peakRunCoins), target: 300, label: `${Math.min(300, c.peakRunCoins)} / 300` })
-    },
-    {
-      id: 'star_coins_25',
-      name: 'Starlight Keeper',
-      icon: '🏮',
-      tier: 'epic',
-      desc: 'Collect 25 Star Coins (★) across all runs',
-      visualLabel: 'Hangs twin glowing starlight lanterns',
-      toastVisual: 'Glowing starlight lanterns hung on pillar',
-      reward: 25,
-      check: (c) => c.stats.totalStarCoins >= 25,
-      progress: (c) => ({
-        current: Math.min(25, c.stats.totalStarCoins),
-        target: 25,
-        label: `${Math.min(25, c.stats.totalStarCoins)} / 25`
-      })
-    },
-    {
-      id: 'star_coins_100',
-      name: 'Constellation Warden',
-      icon: '🌠',
-      tier: 'mythic',
-      desc: 'Collect 100 Star Coins (★) across all runs',
-      visualLabel: 'Weaves a glowing bird constellation above nest',
-      toastVisual: 'Starlight bird constellation woven overhead',
-      reward: 80,
-      check: (c) => c.stats.totalStarCoins >= 100,
-      progress: (c) => ({
-        current: Math.min(100, c.stats.totalStarCoins),
-        target: 100,
-        label: `${Math.min(100, c.stats.totalStarCoins)} / 100`
-      })
-    },
-    {
-      id: 'run_stars_25',
-      name: 'Shooting Star',
-      icon: '☄️',
-      tier: 'legendary',
-      desc: 'Collect 25 Star Coins (★) in a single flight',
-      visualLabel: 'Sends radiant shooting stars across sanctuary sky',
-      toastVisual: 'Shooting stars now streak behind your sanctuary',
-      reward: 90,
-      check: (c) => c.peakRunStarCoins >= 25,
-      progress: (c) => ({
-        current: Math.min(25, c.peakRunStarCoins),
-        target: 25,
-        label: `${Math.min(25, c.peakRunStarCoins)} / 25`
-      })
-    },
-    {
-      id: 'all_themes',
-      name: 'Solstice Flyer',
-      icon: '🌗',
-      tier: 'rare',
-      desc: 'Score 25+ in Day, Sunset & Night skies',
-      visualLabel: 'Sets glowing Sun & Moon crystal into pillar',
-      toastVisual: 'Sun-Moon crystal crest set into pillar',
-      reward: 20,
-      check: (c) => c.themesCleared >= 3,
-      progress: (c) => {
-        const tb = c.stats.themeBest;
-        const marks = [
-          tb.day >= 25 ? '☀✓' : '☀',
-          tb.sunset >= 25 ? '🌅✓' : '🌅',
-          tb.night >= 25 ? '🌙✓' : '🌙'
-        ].join(' ');
-        return { current: c.themesCleared, target: 3, label: `${c.themesCleared}/3 (${marks})` };
-      }
-    },
-    {
-      id: 'world_master',
-      name: 'Realm Conqueror',
-      icon: '🌍',
-      tier: 'mythic',
-      desc: 'Score 100+ in 5 different World Themes',
-      visualLabel: 'Orbits 5 elemental realm gems around pillar',
-      toastVisual: 'Elemental realm gems now orbit your pillar',
-      reward: 120,
-      check: (c) => c.worldsMastered >= 5,
-      progress: (c) => ({
-        current: Math.min(5, c.worldsMastered),
-        target: 5,
-        label: `${Math.min(5, c.worldsMastered)} / 5 Worlds`
-      })
-    },
-    {
-      id: 'skins_5',
-      name: 'Enchanted Roost',
-      icon: '🦋',
-      tier: 'epic',
-      desc: 'Unlock 5 different bird skins',
-      visualLabel: 'Ties silk nest ribbon & summons butterflies',
-      toastVisual: 'Silk ribbon & butterflies added to nest',
-      reward: 30,
-      check: (c) => c.skinsOwned >= 5,
-      progress: (c) => ({ current: Math.min(5, c.skinsOwned), target: 5, label: `${Math.min(5, c.skinsOwned)} / 5` })
-    },
-    // 10 Skin Feat Achievements — each permanently unlocks a unique exclusive bird skin!
-    {
-      id: 'skin_ach_flights_25',
-      category: 'skin',
-      unlocksSkin: 'aviator',
-      name: 'Sky Veteran',
-      icon: '🥽',
-      tier: 'rare',
-      desc: 'Complete 25 flights with a score of 10+',
-      visualLabel: 'Unlocks Ace Aviator bird skin',
-      toastVisual: 'Unlocked Bird Skin: Ace Aviator',
-      reward: 15,
-      check: (c) => c.stats.flightsOver10 >= 25,
-      progress: (c) => ({
-        current: Math.min(25, c.stats.flightsOver10),
-        target: 25,
-        label: `${Math.min(25, c.stats.flightsOver10)} / 25`
-      })
-    },
-    {
-      id: 'skin_ach_coin_streak_15',
-      category: 'skin',
-      unlocksSkin: 'midas',
-      name: 'Magnet Wings',
-      icon: '🧲',
-      tier: 'rare',
-      desc: 'Collect 15 coins in a row without missing one',
-      visualLabel: 'Unlocks Gilded Midas bird skin',
-      toastVisual: 'Unlocked Bird Skin: Gilded Midas',
-      reward: 20,
-      check: (c) => c.peakCoinStreak >= 15,
-      progress: (c) => ({
-        current: Math.min(15, c.peakCoinStreak),
-        target: 15,
-        label: `${Math.min(15, c.peakCoinStreak)} / 15`
-      })
-    },
-    {
-      id: 'skin_ach_precision_10',
-      category: 'skin',
-      unlocksSkin: 'samurai',
-      name: 'Thread the Needle',
-      icon: '🎯',
-      tier: 'epic',
-      desc: 'Pass dead-center through 10 pipes in a row',
-      visualLabel: 'Unlocks Ronin Blade bird skin',
-      toastVisual: 'Unlocked Bird Skin: Ronin Blade',
-      reward: 25,
-      check: (c) => c.peakCenterStreak >= 10,
-      progress: (c) => ({
-        current: Math.min(10, c.peakCenterStreak),
-        target: 10,
-        label: `${Math.min(10, c.peakCenterStreak)} / 10`
-      })
-    },
-    {
-      id: 'skin_ach_close_calls_30',
-      category: 'skin',
-      unlocksSkin: 'phantom',
-      name: 'Phantom Graze',
-      icon: '👻',
-      tier: 'epic',
-      desc: 'Pull off 30 close calls skimming past pipe edges',
-      visualLabel: 'Unlocks Spectral Wraith bird skin',
-      toastVisual: 'Unlocked Bird Skin: Spectral Wraith',
-      reward: 30,
-      check: (c) => c.stats.totalCloseCalls >= 30,
-      progress: (c) => ({
-        current: Math.min(30, c.stats.totalCloseCalls),
-        target: 30,
-        label: `${Math.min(30, c.stats.totalCloseCalls)} / 30`
-      })
-    },
-    {
-      id: 'skin_ach_lifetime_coins_500',
-      category: 'skin',
-      unlocksSkin: 'jade_wyrm',
-      name: 'Vault Tycoon',
-      icon: '🐉',
-      tier: 'epic',
-      desc: 'Collect 500 lifetime coins across all runs',
-      visualLabel: 'Unlocks Jade Wyrm bird skin',
-      toastVisual: 'Unlocked Bird Skin: Jade Wyrm',
-      reward: 35,
-      check: (c) => c.stats.totalCoinsEarned >= 500,
-      progress: (c) => ({
-        current: Math.min(500, c.stats.totalCoinsEarned),
-        target: 500,
-        label: `${Math.min(500, c.stats.totalCoinsEarned).toLocaleString()} / 500`
-      })
-    },
-    {
-      id: 'skin_ach_dark_200',
-      category: 'skin',
-      unlocksSkin: 'eclipse',
-      name: 'Midnight Ace',
-      icon: '🌘',
-      tier: 'legendary',
-      desc: 'Score 200+ in Night, Arctic, Volcano, Cyberpunk, or Nebula',
-      visualLabel: 'Unlocks Solar Eclipse bird skin',
-      toastVisual: 'Unlocked Bird Skin: Solar Eclipse',
-      reward: 45,
-      check: (c) => c.bestDarkScore >= 200,
-      progress: (c) => ({
-        current: Math.min(200, c.bestDarkScore),
-        target: 200,
-        label: `${Math.min(200, c.bestDarkScore)} / 200`
-      })
-    },
-    {
-      id: 'skin_ach_score_400',
-      category: 'skin',
-      unlocksSkin: 'valkyrie',
-      name: 'Cloudbreaker',
-      icon: '🌩️',
-      tier: 'legendary',
-      desc: 'Score 400 in a single flight',
-      visualLabel: 'Unlocks Tempest Valkyrie bird skin',
-      toastVisual: 'Unlocked Bird Skin: Tempest Valkyrie',
-      reward: 60,
-      check: (c) => c.peakScore >= 400,
-      progress: (c) => ({
-        current: Math.min(400, c.peakScore),
-        target: 400,
-        label: `${Math.min(400, c.peakScore)} / 400`
-      })
-    },
-    {
-      id: 'skin_ach_worlds_200',
-      category: 'skin',
-      unlocksSkin: 'kitsune',
-      name: 'Grand Voyager',
-      icon: '🦊',
-      tier: 'legendary',
-      desc: 'Score 200+ in 3 different World Themes',
-      visualLabel: 'Unlocks Kitsune Blossom bird skin',
-      toastVisual: 'Unlocked Bird Skin: Kitsune Blossom',
-      reward: 75,
-      check: (c) => c.worlds200Cleared >= 3,
-      progress: (c) => ({
-        current: Math.min(3, c.worlds200Cleared),
-        target: 3,
-        label: `${Math.min(3, c.worlds200Cleared)} / 3 Worlds`
-      })
-    },
-    {
-      id: 'skin_ach_pipes_2500',
-      category: 'skin',
-      unlocksSkin: 'magma_titan',
-      name: 'Iron Wings',
-      icon: '🌋',
-      tier: 'mythic',
-      desc: 'Clear 2,500 total pipes across all runs',
-      visualLabel: 'Unlocks Magma Warden bird skin',
-      toastVisual: 'Unlocked Bird Skin: Magma Warden',
-      reward: 90,
-      check: (c) => c.stats.totalPipes >= 2500,
-      progress: (c) => ({
-        current: Math.min(2500, c.stats.totalPipes),
-        target: 2500,
-        label: `${Math.min(2500, c.stats.totalPipes).toLocaleString()} / 2,500`
-      })
-    },
-    {
-      id: 'skin_ach_score_600',
-      category: 'skin',
-      unlocksSkin: 'prism_seraph',
-      name: 'Supernova Sovereign',
-      icon: '🪽',
-      tier: 'apex',
-      desc: 'Score 600 in a single flight',
-      visualLabel: 'Unlocks Prism Seraph bird skin',
-      toastVisual: 'Unlocked Bird Skin: Prism Seraph',
-      reward: 150,
-      check: (c) => c.peakScore >= 600,
-      progress: (c) => ({
-        current: Math.min(600, c.peakScore),
-        target: 600,
-        label: `${Math.min(600, c.peakScore)} / 600`
-      })
-    }
-  ];
-
-  const SANCTUARY_ACHIEVEMENTS = ACHIEVEMENTS.filter((a) => !a.unlocksSkin);
-  const SKIN_ACHIEVEMENTS = ACHIEVEMENTS.filter((a) => Boolean(a.unlocksSkin));
-  const SKIN_BY_ID = Object.fromEntries(BIRD_SKINS.map((s) => [s.id, s]));
-  const ACH_BY_ID = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]));
-
-  const CLASSIC_THEMES = ['day', 'sunset', 'night'];
-  const DARK_THEMES = ['night', 'arctic', 'volcano', 'cyberpunk', 'nebula'];
-  const THEME_ORDER = ['day', 'sunset', 'night', 'sakura', 'arctic', 'volcano', 'cyberpunk', 'nebula'];
-  const THEMES = {
-    day: {
-      id: 'day',
-      name: 'Classic Day',
-      subtitle: 'Emerald Classic Pipes',
-      tier: 'starter',
-      price: 0,
-      lighting: 'day',
-      pipeStyle: 'classic',
-      moteStyle: 'default',
-      skylineStyle: 'city',
-      hudIcon:
-        '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
-      metaColor: '#0EA5E9',
-      sky: ['#0284C7', '#38BDF8', '#93E5F8', '#FEF3C7'],
-      celestial: { x: 0.78, y: 0.17, r: 34, core: '#FFFBEB', halo: 'rgba(254, 249, 195, 0.42)' },
-      cloudTop: 'rgba(255, 255, 255, 0.92)',
-      cloudBottom: 'rgba(224, 242, 254, 0.6)',
-      mountainFar: '#7DD3FC',
-      mountainNear: '#38BDF8',
-      cityFar: '#67C6E3',
-      cityNear: '#47B2D1',
-      cityWindow: 'rgba(255, 255, 255, 0.42)',
-      hillBack: '#34D399',
-      hillFront: '#10B981',
-      pipeStops: ['#065F46', '#10B981', '#6EE7B7', '#10B981', '#047857', '#064E3B'],
-      pipeRim: 'rgba(209, 250, 229, 0.55)',
-      pipeGlow: null,
-      grassTop: '#34D399',
-      grassMid: '#10B981',
-      grassDeep: '#059669',
-      soilTop: '#E7D7B1',
-      soilBottom: '#C8B282',
-      soilAccent: 'rgba(146, 118, 72, 0.22)',
-      moteColor: 'rgba(255, 253, 231, 0.65)',
-      stars: false,
-      aurora: false
-    },
-    sunset: {
-      id: 'sunset',
-      name: 'Golden Sunset',
-      subtitle: 'Dusk Emerald Pipes',
-      tier: 'starter',
-      price: 0,
-      lighting: 'dusk',
-      pipeStyle: 'classic',
-      moteStyle: 'default',
-      skylineStyle: 'city',
-      hudIcon:
-        '<path d="M12 10V2M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l1.41 1.41M22 22H2M16 18a4 4 0 0 0-8 0"/>',
-      metaColor: '#312E81',
-      sky: ['#1E1B4B', '#7E22CE', '#F43F5E', '#FDBA74'],
-      celestial: { x: 0.74, y: 0.29, r: 42, core: '#FEF3C7', halo: 'rgba(251, 146, 60, 0.42)' },
-      cloudTop: 'rgba(254, 215, 170, 0.85)',
-      cloudBottom: 'rgba(244, 114, 182, 0.45)',
-      mountainFar: '#6B21A8',
-      mountainNear: '#4C1D95',
-      cityFar: '#3B0764',
-      cityNear: '#2E1065',
-      cityWindow: 'rgba(253, 224, 71, 0.62)',
-      hillBack: '#431407',
-      hillFront: '#290D07',
-      pipeStops: ['#064E3B', '#059669', '#6EE7B7', '#10B981', '#047857', '#022C22'],
-      pipeRim: 'rgba(253, 186, 116, 0.45)',
-      pipeGlow: 'rgba(52, 211, 153, 0.18)',
-      grassTop: '#10B981',
-      grassMid: '#059669',
-      grassDeep: '#064E3B',
-      soilTop: '#451A2B',
-      soilBottom: '#260E1B',
-      soilAccent: 'rgba(253, 186, 116, 0.12)',
-      moteColor: 'rgba(254, 215, 170, 0.72)',
-      stars: true,
-      aurora: false
-    },
-    night: {
-      id: 'night',
-      name: 'Aurora Night',
-      subtitle: 'Moonlit Teal Pipes',
-      tier: 'starter',
-      price: 0,
-      lighting: 'dark',
-      pipeStyle: 'classic',
-      moteStyle: 'default',
-      skylineStyle: 'city',
-      hudIcon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-      metaColor: '#090D1F',
-      sky: ['#050816', '#0F172A', '#1E293B', '#134E4A'],
-      celestial: { x: 0.77, y: 0.16, r: 28, core: '#F8FAFC', halo: 'rgba(186, 230, 253, 0.34)', crescent: true },
-      cloudTop: 'rgba(51, 65, 85, 0.72)',
-      cloudBottom: 'rgba(15, 23, 42, 0.5)',
-      mountainFar: '#1E293B',
-      mountainNear: '#0F172A',
-      cityFar: '#0F1D33',
-      cityNear: '#091224',
-      cityWindow: 'rgba(56, 189, 248, 0.55)',
-      hillBack: '#0D3B38',
-      hillFront: '#082728',
-      pipeStops: ['#042F2E', '#0D9488', '#5EEAD4', '#14B8A6', '#0F766E', '#042F2E'],
-      pipeRim: 'rgba(94, 234, 212, 0.62)',
-      pipeGlow: 'rgba(45, 212, 191, 0.25)',
-      grassTop: '#2DD4BF',
-      grassMid: '#0D9488',
-      grassDeep: '#115E59',
-      soilTop: '#1E293B',
-      soilBottom: '#0F172A',
-      soilAccent: 'rgba(94, 234, 212, 0.12)',
-      moteColor: 'rgba(153, 246, 228, 0.78)',
-      stars: true,
-      aurora: true,
-      auroraColors: ['rgba(45, 212, 191, 0)', 'rgba(45, 212, 191, 0.16)', 'rgba(139, 92, 246, 0.14)']
-    },
-    sakura: {
-      id: 'sakura',
-      name: 'Sakura Shrine',
-      subtitle: 'Crimson Lacquer Pipes',
-      tier: 'rare',
-      price: 35,
-      lighting: 'dusk',
-      pipeStyle: 'lacquer',
-      moteStyle: 'petals',
-      skylineStyle: 'pagoda',
-      hudIcon:
-        '<circle cx="12" cy="12" r="2.2"/><path d="M12 4.5c1.5 0 2.5 1.8 1.5 3.6-1 1.7-2 1.7-3 0C9.5 6.3 10.5 4.5 12 4.5Z"/><path d="M19.1 9.7c.5 1.4-.9 3-2.9 2.6-2-.4-2.3-1.3-.9-2.8 1.4-1.5 3.3-1.2 3.8.2Z"/><path d="M16.4 18.1c-1.2.9-3.1.1-3.4-1.9-.3-2 .5-2.6 2.3-1.7 1.8.9 2.3 2.7 1.1 3.6Z"/><path d="M7.6 18.1c-1.2-.9-.7-2.7 1.1-3.6 1.8-.9 2.6-.3 2.3 1.7-.3 2-2.2 2.8-3.4 1.9Z"/><path d="M4.9 9.7c.5-1.4 2.4-1.7 3.8-.2 1.4 1.5 1.1 2.4-.9 2.8-2 .4-3.4-1.2-2.9-2.6Z"/>',
-      metaColor: '#9D174D',
-      sky: ['#6B214F', '#DB2777', '#F9A8D4', '#FFF1F2'],
-      celestial: { x: 0.76, y: 0.21, r: 38, core: '#FFF5F7', halo: 'rgba(251, 207, 232, 0.5)' },
-      cloudTop: 'rgba(255, 241, 242, 0.9)',
-      cloudBottom: 'rgba(249, 168, 212, 0.52)',
-      mountainFar: '#C06C94',
-      mountainNear: '#8C3B67',
-      cityFar: '#6D2853',
-      cityNear: '#4D193C',
-      cityWindow: 'rgba(254, 240, 138, 0.72)',
-      hillBack: '#A24273',
-      hillFront: '#7A2954',
-      pipeStops: ['#450A0A', '#B91C1C', '#F87171', '#DC2626', '#991B1B', '#450A0A'],
-      pipeRim: 'rgba(254, 240, 138, 0.7)',
-      pipeGlow: 'rgba(244, 63, 94, 0.24)',
-      grassTop: '#F472B6',
-      grassMid: '#DB2777',
-      grassDeep: '#9D174D',
-      soilTop: '#5C3A45',
-      soilBottom: '#361D28',
-      soilAccent: 'rgba(251, 207, 232, 0.16)',
-      moteColor: 'rgba(255, 228, 236, 0.92)',
-      stars: false,
-      aurora: false
-    },
-    arctic: {
-      id: 'arctic',
-      name: 'Glacier Aurora',
-      subtitle: 'Frosted Ice Pillars',
-      tier: 'rare',
-      price: 55,
-      lighting: 'dark',
-      pipeStyle: 'ice',
-      moteStyle: 'snow',
-      skylineStyle: 'city',
-      hudIcon:
-        '<path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M19.07 4.93 4.93 19.07"/><circle cx="12" cy="12" r="2.5"/>',
-      metaColor: '#0C4A6E',
-      sky: ['#030D21', '#0C2D57', '#0284C7', '#BAE6FD'],
-      celestial: { x: 0.78, y: 0.17, r: 30, core: '#F0F9FF', halo: 'rgba(125, 211, 252, 0.45)', crescent: true },
-      cloudTop: 'rgba(224, 242, 254, 0.85)',
-      cloudBottom: 'rgba(125, 211, 252, 0.36)',
-      mountainFar: '#7DD3FC',
-      mountainNear: '#38BDF8',
-      cityFar: '#164E63',
-      cityNear: '#0E3A54',
-      cityWindow: 'rgba(254, 240, 138, 0.7)',
-      hillBack: '#E0F2FE',
-      hillFront: '#BAE6FD',
-      pipeStops: ['#075985', '#38BDF8', '#F0F9FF', '#7DD3FC', '#0284C7', '#0C4A6E'],
-      pipeRim: 'rgba(240, 249, 255, 0.9)',
-      pipeGlow: 'rgba(125, 211, 252, 0.35)',
-      grassTop: '#F8FAFC',
-      grassMid: '#BAE6FD',
-      grassDeep: '#38BDF8',
-      soilTop: '#1E3A5F',
-      soilBottom: '#0F2342',
-      soilAccent: 'rgba(186, 230, 253, 0.2)',
-      moteColor: 'rgba(240, 249, 255, 0.92)',
-      stars: true,
-      aurora: true,
-      auroraColors: ['rgba(52, 211, 153, 0)', 'rgba(52, 211, 153, 0.24)', 'rgba(56, 189, 248, 0.22)']
-    },
-    volcano: {
-      id: 'volcano',
-      name: 'Magma Caldera',
-      subtitle: 'Obsidian Lava Pipes',
-      tier: 'epic',
-      price: 85,
-      lighting: 'dusk',
-      pipeStyle: 'obsidian',
-      moteStyle: 'embers',
-      skylineStyle: 'city',
-      hudIcon:
-        '<path d="M12 2c1.5 3 5 5.4 5 10a5 5 0 1 1-10 0c0-2.6 1.2-4.7 2.4-6.4.4 1.6 1.5 2.4 2.1 2.4-.5-2.1-.5-4 .5-6Z"/>',
-      metaColor: '#450A0A',
-      sky: ['#140407', '#450A0A', '#9A3412', '#F97316'],
-      celestial: { x: 0.75, y: 0.27, r: 40, core: '#FEF08A', halo: 'rgba(249, 115, 22, 0.56)' },
-      cloudTop: 'rgba(124, 45, 18, 0.8)',
-      cloudBottom: 'rgba(41, 14, 14, 0.65)',
-      mountainFar: '#451A13',
-      mountainNear: '#2B0D0B',
-      cityFar: '#270A0A',
-      cityNear: '#1A0606',
-      cityWindow: 'rgba(251, 146, 60, 0.8)',
-      hillBack: '#3A110C',
-      hillFront: '#220908',
-      pipeStops: ['#0C0A09', '#292524', '#57534E', '#292524', '#1C1917', '#090707'],
-      pipeRim: 'rgba(251, 146, 60, 0.78)',
-      pipeGlow: 'rgba(249, 115, 22, 0.4)',
-      grassTop: '#FB923C',
-      grassMid: '#EA580C',
-      grassDeep: '#7C2D12',
-      soilTop: '#292524',
-      soilBottom: '#141110',
-      soilAccent: 'rgba(251, 146, 60, 0.2)',
-      moteColor: 'rgba(253, 186, 116, 0.95)',
-      stars: true,
-      aurora: false
-    },
-    cyberpunk: {
-      id: 'cyberpunk',
-      name: 'Cyber Metropolis',
-      subtitle: 'Neon Chrome Conduits',
-      tier: 'epic',
-      price: 120,
-      lighting: 'dark',
-      pipeStyle: 'cyber',
-      moteStyle: 'cyber',
-      skylineStyle: 'cyber',
-      hudIcon: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
-      metaColor: '#1E0942',
-      sky: ['#070215', '#1E0942', '#4C1D95', '#DB2777'],
-      celestial: { x: 0.74, y: 0.31, r: 46, core: '#FDE047', halo: 'rgba(236, 72, 153, 0.5)', sliced: true },
-      cloudTop: 'rgba(139, 92, 246, 0.42)',
-      cloudBottom: 'rgba(236, 72, 153, 0.25)',
-      mountainFar: '#3B0764',
-      mountainNear: '#24054A',
-      cityFar: '#160733',
-      cityNear: '#0D0421',
-      cityWindow: 'rgba(34, 211, 238, 0.8)',
-      hillBack: '#2E1065',
-      hillFront: '#1A073B',
-      pipeStops: ['#0F172A', '#1E293B', '#64748B', '#334155', '#1E1B4B', '#090D1F'],
-      pipeRim: 'rgba(34, 211, 238, 0.9)',
-      pipeGlow: 'rgba(34, 211, 238, 0.45)',
-      grassTop: '#22D3EE',
-      grassMid: '#A855F7',
-      grassDeep: '#4C1D95',
-      soilTop: '#130A2A',
-      soilBottom: '#070314',
-      soilAccent: 'rgba(244, 114, 182, 0.26)',
-      moteColor: 'rgba(34, 211, 238, 0.9)',
-      stars: true,
-      aurora: false
-    },
-    nebula: {
-      id: 'nebula',
-      name: 'Astral Nebula',
-      subtitle: 'Starforged Astral Pipes',
-      tier: 'legendary',
-      price: 175,
-      lighting: 'dark',
-      pipeStyle: 'astral',
-      moteStyle: 'stardust',
-      skylineStyle: 'spire',
-      hudIcon:
-        '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-24 12 12)"/>',
-      metaColor: '#170B3B',
-      sky: ['#03020D', '#170B3B', '#3B0764', '#1E1B4B'],
-      celestial: { x: 0.74, y: 0.2, r: 30, core: '#E9D5FF', halo: 'rgba(192, 132, 252, 0.45)', ringed: true },
-      cloudTop: 'rgba(168, 85, 247, 0.34)',
-      cloudBottom: 'rgba(56, 189, 248, 0.22)',
-      mountainFar: '#312E81',
-      mountainNear: '#1E1B4B',
-      cityFar: '#1E1545',
-      cityNear: '#110B2B',
-      cityWindow: 'rgba(254, 240, 138, 0.8)',
-      hillBack: '#2E1065',
-      hillFront: '#170A36',
-      pipeStops: ['#1E1B4B', '#4C1D95', '#C084FC', '#6D28D9', '#3B0764', '#170B3B'],
-      pipeRim: 'rgba(254, 240, 138, 0.85)',
-      pipeGlow: 'rgba(192, 132, 252, 0.45)',
-      grassTop: '#E9D5FF',
-      grassMid: '#7C3AED',
-      grassDeep: '#3B0764',
-      soilTop: '#160E33',
-      soilBottom: '#08041A',
-      soilAccent: 'rgba(254, 240, 138, 0.22)',
-      moteColor: 'rgba(254, 249, 195, 0.92)',
-      stars: true,
-      aurora: true,
-      auroraColors: ['rgba(192, 132, 252, 0)', 'rgba(244, 114, 182, 0.22)', 'rgba(56, 189, 248, 0.2)']
-    }
-  };
+  const {
+    BIRD_SKINS,
+    CLASSIC_THEMES,
+    DARK_THEMES,
+    THEME_ORDER,
+    THEMES,
+    TRAILS,
+    COMPANIONS,
+    GAME_MODES,
+    ACHIEVEMENTS,
+    SANCTUARY_ACHIEVEMENTS,
+    SKIN_ACHIEVEMENTS,
+    MASTERY_ACHIEVEMENTS,
+    SKIN_BY_ID,
+    TRAIL_BY_ID,
+    COMPANION_BY_ID,
+    MODE_BY_ID,
+    ACH_BY_ID
+  } = window.FLAPPY_CATALOG;
 
   const STARS = Array.from({ length: 48 }, (_, i) => ({
     rx: ((i * 73 + 17) % 1000) / 1000,
@@ -1413,6 +299,42 @@
     safeSet(STORAGE_KEY_UNLOCKED_THEMES, JSON.stringify(Array.from(unlockedThemes)));
   }
 
+  function loadUnlockedTrails() {
+    const set = new Set(['skin_default']);
+    try {
+      const raw = safeGet(STORAGE_KEY_UNLOCKED_TRAILS, '');
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) {
+        parsed.forEach((id) => {
+          if (TRAIL_BY_ID[id]) set.add(id);
+        });
+      }
+    } catch {}
+    return set;
+  }
+
+  function saveUnlockedTrails() {
+    safeSet(STORAGE_KEY_UNLOCKED_TRAILS, JSON.stringify(Array.from(unlockedTrails)));
+  }
+
+  function loadUnlockedCompanions() {
+    const set = new Set(['none']);
+    try {
+      const raw = safeGet(STORAGE_KEY_UNLOCKED_COMPANIONS, '');
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) {
+        parsed.forEach((id) => {
+          if (COMPANION_BY_ID[id]) set.add(id);
+        });
+      }
+    } catch {}
+    return set;
+  }
+
+  function saveUnlockedCompanions() {
+    safeSet(STORAGE_KEY_UNLOCKED_COMPANIONS, JSON.stringify(Array.from(unlockedCompanions)));
+  }
+
   function loadUnlockedAchievements() {
     try {
       const raw = safeGet(STORAGE_KEY_ACHIEVEMENTS, '');
@@ -1436,6 +358,13 @@
       });
       return tb;
     };
+    const makeEmptyModeMap = () => {
+      const mb = {};
+      GAME_MODES.forEach((m) => {
+        mb[m.id] = 0;
+      });
+      return mb;
+    };
     const fallback = {
       totalPipes: 0,
       totalStarCoins: 0,
@@ -1443,10 +372,13 @@
       bestRunStarCoins: 0,
       flightsOver10: 0,
       totalCoinsEarned: 0,
+      totalCoinsSpent: 0,
       bestCoinStreak: 0,
       bestCenterStreak: 0,
       totalCloseCalls: 0,
-      themeBest: makeEmptyThemeBest()
+      themeBest: makeEmptyThemeBest(),
+      modeBest: makeEmptyModeMap(),
+      bestModeRunCoins: makeEmptyModeMap()
     };
     try {
       const raw = safeGet(STORAGE_KEY_STATS, '');
@@ -1458,6 +390,18 @@
           themeBest[k] = Math.max(0, Number(p.themeBest[k]) || 0);
         });
       }
+      const modeBest = makeEmptyModeMap();
+      if (p && p.modeBest && typeof p.modeBest === 'object') {
+        GAME_MODES.forEach((m) => {
+          modeBest[m.id] = Math.max(0, Number(p.modeBest[m.id]) || 0);
+        });
+      }
+      const bestModeRunCoins = makeEmptyModeMap();
+      if (p && p.bestModeRunCoins && typeof p.bestModeRunCoins === 'object') {
+        GAME_MODES.forEach((m) => {
+          bestModeRunCoins[m.id] = Math.max(0, Number(p.bestModeRunCoins[m.id]) || 0);
+        });
+      }
       return {
         totalPipes: Math.max(0, Number(p.totalPipes) || 0),
         totalStarCoins: Math.max(0, Number(p.totalStarCoins) || 0),
@@ -1465,10 +409,13 @@
         bestRunStarCoins: Math.max(0, Number(p.bestRunStarCoins) || 0),
         flightsOver10: Math.max(0, Number(p.flightsOver10) || 0),
         totalCoinsEarned: Math.max(0, Number(p.totalCoinsEarned) || 0),
+        totalCoinsSpent: Math.max(0, Number(p.totalCoinsSpent) || 0),
         bestCoinStreak: Math.max(0, Number(p.bestCoinStreak) || 0),
         bestCenterStreak: Math.max(0, Number(p.bestCenterStreak) || 0),
         totalCloseCalls: Math.max(0, Number(p.totalCloseCalls) || 0),
-        themeBest
+        themeBest,
+        modeBest,
+        bestModeRunCoins
       };
     } catch {
       return fallback;
@@ -1484,32 +431,64 @@
   let totalCoins = Math.max(0, Number(safeGet(STORAGE_KEY_COINS, 0)) || 0);
   let unlockedSkins = loadUnlockedSkins();
   let unlockedThemes = loadUnlockedThemes();
+  let unlockedTrails = loadUnlockedTrails();
+  let unlockedCompanions = loadUnlockedCompanions();
   let unlockedAchievements = loadUnlockedAchievements();
   let stats = loadStats();
   let hasUnseenAchievements = safeGet(STORAGE_KEY_ACH_UNSEEN, '0') === '1';
   let unseenSanctuaryAch = hasUnseenAchievements;
   let unseenSkinAch = false;
+  let unseenMasteryAch = false;
 
-  // Ensure any already-earned Skin Feat achievements grant their matching bird skin
-  function syncAchievementSkins() {
-    let added = false;
-    SKIN_ACHIEVEMENTS.forEach((ach) => {
-      if (unlockedAchievements.has(ach.id) && ach.unlocksSkin && !unlockedSkins.has(ach.unlocksSkin)) {
+  // Ensure any already-earned achievements grant their matching skin, world, trail, or companion
+  function syncAchievementUnlocks() {
+    let addedSkin = false;
+    let addedTheme = false;
+    let addedTrail = false;
+    let addedComp = false;
+    ACHIEVEMENTS.forEach((ach) => {
+      if (!unlockedAchievements.has(ach.id)) return;
+      if (ach.unlocksSkin && SKIN_BY_ID[ach.unlocksSkin] && !unlockedSkins.has(ach.unlocksSkin)) {
         unlockedSkins.add(ach.unlocksSkin);
-        added = true;
+        addedSkin = true;
+      }
+      if (ach.unlocksTheme && THEMES[ach.unlocksTheme] && !unlockedThemes.has(ach.unlocksTheme)) {
+        unlockedThemes.add(ach.unlocksTheme);
+        addedTheme = true;
+      }
+      if (ach.unlocksTrail && TRAIL_BY_ID[ach.unlocksTrail] && !unlockedTrails.has(ach.unlocksTrail)) {
+        unlockedTrails.add(ach.unlocksTrail);
+        addedTrail = true;
+      }
+      if (ach.unlocksCompanion && COMPANION_BY_ID[ach.unlocksCompanion] && !unlockedCompanions.has(ach.unlocksCompanion)) {
+        unlockedCompanions.add(ach.unlocksCompanion);
+        addedComp = true;
       }
     });
-    if (added) saveUnlockedSkins();
-    return added;
+    if (addedSkin) saveUnlockedSkins();
+    if (addedTheme) saveUnlockedThemes();
+    if (addedTrail) saveUnlockedTrails();
+    if (addedComp) saveUnlockedCompanions();
+    return addedSkin || addedTheme || addedTrail || addedComp;
   }
-  syncAchievementSkins();
+  syncAchievementUnlocks();
 
   const savedSkinId = safeGet(STORAGE_KEY_SKIN_ID, 'solar');
-  let equippedSkinId = unlockedSkins.has(savedSkinId) && BIRD_SKINS.some((s) => s.id === savedSkinId) ? savedSkinId : 'solar';
+  let equippedSkinId = unlockedSkins.has(savedSkinId) && SKIN_BY_ID[savedSkinId] ? savedSkinId : 'solar';
 
   const savedTheme = safeGet(STORAGE_KEY_THEME, 'day');
   const validSavedTheme = unlockedThemes.has(savedTheme) && THEMES[savedTheme] ? savedTheme : 'day';
   let themeIndex = Math.max(0, THEME_ORDER.indexOf(validSavedTheme));
+
+  const savedTrailId = safeGet(STORAGE_KEY_TRAIL_ID, 'skin_default');
+  let equippedTrailId = unlockedTrails.has(savedTrailId) && TRAIL_BY_ID[savedTrailId] ? savedTrailId : 'skin_default';
+
+  const savedCompanionId = safeGet(STORAGE_KEY_COMPANION_ID, 'none');
+  let equippedCompanionId =
+    unlockedCompanions.has(savedCompanionId) && COMPANION_BY_ID[savedCompanionId] ? savedCompanionId : 'none';
+
+  const savedModeId = safeGet(STORAGE_KEY_MODE, 'classic');
+  let activeModeId = MODE_BY_ID[savedModeId] ? savedModeId : 'classic';
 
   // Backfill baseline stats gracefully from any pre-existing saved records & purchases
   {
@@ -1517,6 +496,10 @@
     if (bestScore > 0) {
       if (stats.totalPipes < bestScore) {
         stats.totalPipes = bestScore;
+        dirty = true;
+      }
+      if ((stats.modeBest.classic || 0) < bestScore) {
+        stats.modeBest.classic = bestScore;
         dirty = true;
       }
       const activeThemeKey = THEME_ORDER[themeIndex];
@@ -1534,10 +517,23 @@
       0
     );
     const spentOnThemes = THEME_ORDER.reduce(
-      (sum, id) => sum + (unlockedThemes.has(id) ? THEMES[id].price : 0),
+      (sum, id) => sum + (!THEMES[id].achievementId && unlockedThemes.has(id) ? THEMES[id].price : 0),
       0
     );
-    const minLifetimeCoins = totalCoins + spentOnSkins + spentOnThemes;
+    const spentOnTrails = TRAILS.reduce(
+      (sum, t) => sum + (!t.achievementId && unlockedTrails.has(t.id) ? t.price : 0),
+      0
+    );
+    const spentOnCompanions = COMPANIONS.reduce(
+      (sum, c) => sum + (!c.achievementId && unlockedCompanions.has(c.id) ? c.price : 0),
+      0
+    );
+    const minSpent = spentOnSkins + spentOnThemes + spentOnTrails + spentOnCompanions;
+    if (stats.totalCoinsSpent < minSpent) {
+      stats.totalCoinsSpent = minSpent;
+      dirty = true;
+    }
+    const minLifetimeCoins = totalCoins + stats.totalCoinsSpent;
     if (stats.totalCoinsEarned < minLifetimeCoins) {
       stats.totalCoinsEarned = minLifetimeCoins;
       dirty = true;
@@ -1557,6 +553,39 @@
     return THEMES[THEME_ORDER[themeIndex]] || THEMES.day;
   }
 
+  function getTrail() {
+    return TRAIL_BY_ID[equippedTrailId] || TRAILS[0];
+  }
+
+  function getCompanion() {
+    return COMPANION_BY_ID[equippedCompanionId] || COMPANIONS[0];
+  }
+
+  function getMode() {
+    return MODE_BY_ID[activeModeId] || GAME_MODES[0];
+  }
+
+  function recordShopSpend(amount) {
+    if (amount > 0) {
+      stats.totalCoinsSpent += amount;
+      saveStats();
+    }
+  }
+
+  function setActiveMode(modeId) {
+    if (state !== 'ready' && state !== 'gameover') return false;
+    if (!MODE_BY_ID[modeId]) return false;
+    const changed = activeModeId !== modeId;
+    activeModeId = modeId;
+    safeSet(STORAGE_KEY_MODE, activeModeId);
+    if (state === 'gameover' || changed) {
+      resetToReady(false);
+    } else {
+      updateHudIcons();
+    }
+    return true;
+  }
+
   // Game runtime state
   let state = 'ready'; // 'ready' | 'playing' | 'paused' | 'dying' | 'gameover'
   let score = 0;
@@ -1569,14 +598,16 @@
   let pipeCount = 0;
   let isNewBest = false;
   let shopOpen = false;
-  let shopTab = 'skins'; // 'skins' | 'themes'
+  let shopTab = 'skins'; // 'skins' | 'themes' | 'trails' | 'companions'
   let achOpen = false;
-  let achTab = 'sanctuary'; // 'sanctuary' | 'skins'
+  let achTab = 'sanctuary'; // 'sanctuary' | 'skins' | 'mastery'
+  let modeOpen = false;
   let highlightedAchId = null;
   let pausedByModal = false;
   let runUnlockedAchievements = [];
 
   let bird = { x: W * 0.28, y: NEST_PERCH_Y, vy: 0, rotation: 0, wingPhase: 0, flapBoost: 0 };
+  let companionPos = { x: W * 0.28 + 26, y: NEST_PERCH_Y + 4, vy: 0, rot: 0 };
   let startPillar = { x: W * 0.28, active: true };
   let trail = [];
   let pipes = [];
@@ -1600,10 +631,13 @@
   // Dynamic canvas button bounds (computed in logical coordinates)
   let goPlayBtn = { x: 0, y: 0, w: 0, h: 0 };
   let goShopBtn = { x: 0, y: 0, w: 0, h: 0 };
+  let goModeBtn = { x: 0, y: 0, w: 0, h: 0 };
 
-  // DOM HUD, Achievements & Shop references
+  // DOM HUD, Achievements, Modes & Shop references
   const hudBestPill = document.getElementById('hud-best-pill');
   const hudBestVal = document.getElementById('hud-best-val');
+  const hudBestTrophy = document.getElementById('hud-best-trophy');
+  const hudBestModeIcon = document.getElementById('hud-best-mode-icon');
   const hudCoinVal = document.getElementById('hud-coin-val');
   const hudCoinPill = document.getElementById('hud-coin-pill');
   const btnAchievements = document.getElementById('btn-achievements');
@@ -1617,6 +651,7 @@
   const btnPause = document.getElementById('btn-pause');
   const pauseSvg = document.getElementById('pause-svg');
   const metaThemeColor = document.getElementById('meta-theme-color');
+  const btnModePill = document.getElementById('btn-mode-pill');
 
   const achToast = document.getElementById('ach-toast');
   const achToastIcon = document.getElementById('ach-toast-icon');
@@ -1635,8 +670,10 @@
   const achOverviewMeta = document.getElementById('ach-overview-meta');
   const tabAchSanctuary = document.getElementById('tab-ach-sanctuary');
   const tabAchSkins = document.getElementById('tab-ach-skins');
+  const tabAchMastery = document.getElementById('tab-ach-mastery');
   const tabAchSanctuaryDot = document.getElementById('tab-ach-sanctuary-dot');
   const tabAchSkinsDot = document.getElementById('tab-ach-skins-dot');
+  const tabAchMasteryDot = document.getElementById('tab-ach-mastery-dot');
 
   const shopOverlay = document.getElementById('shop-overlay');
   const shopBackdrop = document.getElementById('shop-backdrop');
@@ -1646,23 +683,44 @@
   const shopProgress = document.getElementById('shop-progress');
   const tabShopSkins = document.getElementById('tab-shop-skins');
   const tabShopThemes = document.getElementById('tab-shop-themes');
+  const tabShopTrails = document.getElementById('tab-shop-trails');
+  const tabShopCompanions = document.getElementById('tab-shop-companions');
   const tabSkinsDot = document.getElementById('tab-skins-dot');
   const tabThemesDot = document.getElementById('tab-themes-dot');
+  const tabTrailsDot = document.getElementById('tab-trails-dot');
+  const tabCompanionsDot = document.getElementById('tab-companions-dot');
+
+  const modeOverlay = document.getElementById('mode-overlay');
+  const modeBackdrop = document.getElementById('mode-backdrop');
+  const btnModeClose = document.getElementById('btn-mode-close');
+  const modeList = document.getElementById('mode-list');
 
   function isModalOpen() {
-    return shopOpen || achOpen;
+    return shopOpen || achOpen || modeOpen;
   }
 
   function hasAffordableSkin() {
-    return BIRD_SKINS.some((s) => !s.achievementId && !unlockedSkins.has(s.id) && totalCoins >= s.price);
+    return BIRD_SKINS.some((s) => !s.achievementId && s.price > 0 && !unlockedSkins.has(s.id) && totalCoins >= s.price);
   }
 
   function hasAffordableTheme() {
-    return THEME_ORDER.some((id) => !unlockedThemes.has(id) && totalCoins >= THEMES[id].price);
+    return THEME_ORDER.some(
+      (id) => !THEMES[id].achievementId && THEMES[id].price > 0 && !unlockedThemes.has(id) && totalCoins >= THEMES[id].price
+    );
+  }
+
+  function hasAffordableTrail() {
+    return TRAILS.some((t) => !t.achievementId && t.price > 0 && !unlockedTrails.has(t.id) && totalCoins >= t.price);
+  }
+
+  function hasAffordableCompanion() {
+    return COMPANIONS.some(
+      (c) => !c.achievementId && c.price > 0 && !unlockedCompanions.has(c.id) && totalCoins >= c.price
+    );
   }
 
   function hasAffordableShopItem() {
-    return hasAffordableSkin() || hasAffordableTheme();
+    return hasAffordableSkin() || hasAffordableTheme() || hasAffordableTrail() || hasAffordableCompanion();
   }
 
   let coinPopTimer = null;
@@ -1683,15 +741,22 @@
     const ach = toastQueue.shift();
     toastActive = true;
 
-    const isSkinFeat = Boolean(ach.unlocksSkin);
+    const isUnlockFeat = Boolean(
+      ach.unlocksSkin || ach.unlocksTheme || ach.unlocksTrail || ach.unlocksCompanion || ach.prestigeBadge
+    );
     achToastIcon.textContent = ach.icon;
     if (achToastKicker) {
-      achToastKicker.textContent = isSkinFeat ? 'NEW BIRD SKIN UNLOCKED' : 'SANCTUARY UPGRADE UNLOCKED';
+      if (ach.unlocksSkin) achToastKicker.textContent = 'NEW BIRD SKIN UNLOCKED';
+      else if (ach.unlocksTheme) achToastKicker.textContent = 'NEW WORLD UNLOCKED';
+      else if (ach.unlocksTrail) achToastKicker.textContent = 'NEW FLIGHT TRAIL UNLOCKED';
+      else if (ach.unlocksCompanion) achToastKicker.textContent = 'NEW COMPANION UNLOCKED';
+      else if (ach.prestigeBadge) achToastKicker.textContent = 'MASTERY FEAT UNLOCKED';
+      else achToastKicker.textContent = 'SANCTUARY UPGRADE UNLOCKED';
     }
     achToastTitle.textContent = ach.name;
     achToastSub.textContent = ach.toastVisual;
     achToastCoins.textContent = `+${ach.reward}`;
-    achToast.classList.toggle('is-skin-toast', isSkinFeat);
+    achToast.classList.toggle('is-skin-toast', isUnlockFeat);
     achToast.classList.remove('is-leaving');
     achToast.hidden = false;
 
@@ -1710,15 +775,29 @@
   }
 
   function getAchievementContext() {
-    const peakScore = Math.max(bestScore, score);
+    // Classic single-run score feats strictly evaluate Classic Mode runs + Classic PB only
+    const peakScore = Math.max(bestScore, activeModeId === 'classic' ? score : 0);
     const peakRunCoins = Math.max(stats.bestRunCoins, runCoins);
     const peakRunStarCoins = Math.max(stats.bestRunStarCoins, runStarCoins);
     const peakCoinStreak = Math.max(stats.bestCoinStreak, runCoinStreak);
     const peakCenterStreak = Math.max(stats.bestCenterStreak, runCenterStreak);
     const themesCleared = CLASSIC_THEMES.filter((k) => (stats.themeBest[k] || 0) >= 25).length;
     const worldsMastered = THEME_ORDER.filter((k) => (stats.themeBest[k] || 0) >= 100).length;
+    const worlds150Cleared = THEME_ORDER.filter((k) => (stats.themeBest[k] || 0) >= 150).length;
     const worlds200Cleared = THEME_ORDER.filter((k) => (stats.themeBest[k] || 0) >= 200).length;
     const bestDarkScore = DARK_THEMES.reduce((best, k) => Math.max(best, stats.themeBest[k] || 0), 0);
+    const modeBest = { ...stats.modeBest };
+    modeBest.classic = Math.max(modeBest.classic || 0, bestScore);
+    if (score > (modeBest[activeModeId] || 0)) {
+      modeBest[activeModeId] = score;
+    }
+    const bestModeRunCoins = { ...stats.bestModeRunCoins };
+    if (runCoins > (bestModeRunCoins[activeModeId] || 0)) {
+      bestModeRunCoins[activeModeId] = runCoins;
+    }
+    const challengeIds = ['turbo', 'narrow', 'moving', 'coin_rush'];
+    const challengeModes100 = challengeIds.filter((id) => (modeBest[id] || 0) >= 100).length;
+    const challengeModes200 = challengeIds.filter((id) => (modeBest[id] || 0) >= 200).length;
     return {
       peakScore,
       peakRunCoins,
@@ -1727,8 +806,16 @@
       peakCenterStreak,
       themesCleared,
       worldsMastered,
+      worlds150Cleared,
       worlds200Cleared,
       bestDarkScore,
+      modeBest,
+      bestModeRunCoins,
+      challengeModes100,
+      challengeModes200,
+      totalCoinsSpent: stats.totalCoinsSpent,
+      unlockedAchievementCount: unlockedAchievements.size,
+      hasGrandCollector: unlockedAchievements.has('mastery_shop_tycoon'),
       skinsOwned: unlockedSkins.size,
       stats
     };
@@ -1738,9 +825,12 @@
     const { silent = false } = opts;
     let unlockedAny = false;
     let unlockedSkinAny = false;
+    let unlockedThemeAny = false;
+    let unlockedTrailAny = false;
+    let unlockedCompAny = false;
 
-    // Run up to 2 passes so unlocking a skin feat can immediately satisfy skins_5
-    for (let pass = 0; pass < 2; pass++) {
+    // Run up to 3 passes so cascading feats (skin feats -> skins_15/30 -> mastery_trail_prism) resolve cleanly
+    for (let pass = 0; pass < 3; pass++) {
       const ctxData = getAchievementContext();
       let unlockedThisPass = false;
 
@@ -1756,6 +846,18 @@
           unlockedSkins.add(ach.unlocksSkin);
           unlockedSkinAny = true;
         }
+        if (ach.unlocksTheme && !unlockedThemes.has(ach.unlocksTheme)) {
+          unlockedThemes.add(ach.unlocksTheme);
+          unlockedThemeAny = true;
+        }
+        if (ach.unlocksTrail && !unlockedTrails.has(ach.unlocksTrail)) {
+          unlockedTrails.add(ach.unlocksTrail);
+          unlockedTrailAny = true;
+        }
+        if (ach.unlocksCompanion && !unlockedCompanions.has(ach.unlocksCompanion)) {
+          unlockedCompanions.add(ach.unlocksCompanion);
+          unlockedCompAny = true;
+        }
 
         if (ach.reward > 0) {
           totalCoins += ach.reward;
@@ -1764,7 +866,8 @@
 
         if (!silent) {
           hasUnseenAchievements = true;
-          if (ach.unlocksSkin) unseenSkinAch = true;
+          if (ach.category === 'skin') unseenSkinAch = true;
+          else if (ach.category === 'mastery') unseenMasteryAch = true;
           else unseenSanctuaryAch = true;
           safeSet(STORAGE_KEY_ACH_UNSEEN, '1');
           runUnlockedAchievements.push(ach);
@@ -1778,6 +881,9 @@
     }
 
     if (unlockedSkinAny) saveUnlockedSkins();
+    if (unlockedThemeAny) saveUnlockedThemes();
+    if (unlockedTrailAny) saveUnlockedTrails();
+    if (unlockedCompAny) saveUnlockedCompanions();
     if (unlockedAny) {
       saveUnlockedAchievements();
       updateHudIcons();
@@ -1789,27 +895,54 @@
 
   function updateHudIcons() {
     const theme = getTheme();
+    const mode = getMode();
     const canBuySkin = hasAffordableSkin();
     const canBuyTheme = hasAffordableTheme();
+    const canBuyTrail = hasAffordableTrail();
+    const canBuyComp = hasAffordableCompanion();
 
-    hudBestVal.textContent = String(Math.max(bestScore, score));
-    hudCoinVal.textContent = String(totalCoins);
-    shopCoinVal.textContent = String(totalCoins);
+    const activeBest =
+      activeModeId === 'classic' ? Math.max(bestScore, score) : Math.max(stats.modeBest[activeModeId] || 0, score);
+    hudBestVal.textContent = String(activeBest);
+    if (hudBestTrophy && hudBestModeIcon) {
+      const isChallenge = activeModeId !== 'classic';
+      hudBestTrophy.style.display = isChallenge ? 'none' : '';
+      hudBestModeIcon.hidden = !isChallenge;
+      if (isChallenge) hudBestModeIcon.textContent = mode.icon;
+    }
+    hudCoinVal.textContent = totalCoins.toLocaleString();
+    shopCoinVal.textContent = totalCoins.toLocaleString();
 
     if (shopTab === 'themes') {
-      const premiumOwned = THEME_ORDER.filter((id) => THEMES[id].price > 0 && unlockedThemes.has(id)).length;
-      const premiumTotal = THEME_ORDER.filter((id) => THEMES[id].price > 0).length;
-      shopProgress.textContent = `${premiumOwned} / ${premiumTotal} Shop Worlds Owned`;
+      shopProgress.textContent = `${unlockedThemes.size} / ${THEME_ORDER.length} Worlds Unlocked`;
+    } else if (shopTab === 'trails') {
+      shopProgress.textContent = `${unlockedTrails.size} / ${TRAILS.length} Trails Unlocked`;
+    } else if (shopTab === 'companions') {
+      shopProgress.textContent = `${unlockedCompanions.size} / ${COMPANIONS.length} Companions Unlocked`;
     } else {
       shopProgress.textContent = `${unlockedSkins.size} / ${BIRD_SKINS.length} Birds Unlocked`;
     }
 
-    shopBadge.hidden = !(canBuySkin || canBuyTheme);
+    shopBadge.hidden = !(canBuySkin || canBuyTheme || canBuyTrail || canBuyComp);
     if (tabSkinsDot) tabSkinsDot.hidden = !canBuySkin;
     if (tabThemesDot) tabThemesDot.hidden = !canBuyTheme;
+    if (tabTrailsDot) tabTrailsDot.hidden = !canBuyTrail;
+    if (tabCompanionsDot) tabCompanionsDot.hidden = !canBuyComp;
     achBadge.hidden = !hasUnseenAchievements;
     if (tabAchSanctuaryDot) tabAchSanctuaryDot.hidden = !unseenSanctuaryAch;
     if (tabAchSkinsDot) tabAchSkinsDot.hidden = !unseenSkinAch;
+    if (tabAchMasteryDot) tabAchMasteryDot.hidden = !unseenMasteryAch;
+
+    if (btnModePill) {
+      const showModePill = state === 'ready' && !isModalOpen();
+      btnModePill.hidden = !showModePill;
+      if (showModePill) {
+        const mb = activeModeId === 'classic' ? bestScore : stats.modeBest[activeModeId] || 0;
+        const bestChunk = activeModeId === 'classic' ? '' : ` • Best ${mb}`;
+        btnModePill.textContent = `${mode.icon} ${mode.name}${bestChunk} ▾`;
+        btnModePill.classList.toggle('is-challenge', activeModeId !== 'classic');
+      }
+    }
 
     if (metaThemeColor) metaThemeColor.setAttribute('content', theme.metaColor);
 
@@ -3379,6 +2512,7 @@
     scorePop = 0;
     startPillar = { x: W * 0.28, active: true };
     bird = { x: W * 0.28, y: NEST_PERCH_Y, vy: 0, rotation: 0, wingPhase: 0, flapBoost: 0 };
+    companionPos = { x: W * 0.28 + 26, y: NEST_PERCH_Y + 4, vy: 0, rot: 0 };
     if (playSwoosh) audio.swoosh();
     updateHudIcons();
     applyPendingUpdateIfSafe();
@@ -3497,6 +2631,9 @@
     if (runCoins > stats.bestRunCoins) {
       stats.bestRunCoins = runCoins;
     }
+    if (runCoins > (stats.bestModeRunCoins[activeModeId] || 0)) {
+      stats.bestModeRunCoins[activeModeId] = runCoins;
+    }
     saveStats();
 
     audio.coin(isStar);
@@ -3527,6 +2664,10 @@
         const rect = canvas.getBoundingClientRect();
         const lx = ((clientX - rect.left) / rect.width) * W;
         const ly = ((clientY - rect.top) / rect.height) * H;
+        if (goModeBtn.w > 0 && hitTestLogicalBtn(lx, ly, goModeBtn)) {
+          if (typeof openModeModal === 'function') openModeModal();
+          return;
+        }
         if (hitTestLogicalBtn(lx, ly, goShopBtn)) {
           openShop();
           return;
@@ -3546,6 +2687,7 @@
       return;
     }
 
+    const mode = getMode();
     let launchedFromNest = false;
     if (state === 'ready') {
       state = 'playing';
@@ -3554,7 +2696,7 @@
     }
 
     if (state === 'playing') {
-      bird.vy = FLAP_VELOCITY;
+      bird.vy = mode.flapVelocity;
       bird.rotation = -0.42;
       bird.flapBoost = 1;
       audio.flap();
@@ -3622,7 +2764,12 @@
       });
     }
 
-    if (score > bestScore) {
+    if (score > (stats.modeBest[activeModeId] || 0)) {
+      stats.modeBest[activeModeId] = score;
+      isNewBest = true;
+      saveStats();
+    }
+    if (activeModeId === 'classic' && score > bestScore) {
       bestScore = score;
       isNewBest = true;
       safeSet(STORAGE_KEY_BEST, bestScore);
@@ -3647,28 +2794,65 @@
   }
 
   function spawnPipe() {
+    const mode = getMode();
+    const gap = mode.pipeGap;
     pipeCount += 1;
-    const minTop = 98;
-    const maxTop = PLAY_H - PIPE_GAP - 98;
-    const topH = Math.round(minTop + Math.random() * (maxTop - minTop));
+    const minTop = mode.oscillateAmp > 0 ? 116 : 98;
+    const maxTop = PLAY_H - gap - (mode.oscillateAmp > 0 ? 116 : 98);
+    const baseTopH = Math.round(minTop + Math.random() * Math.max(20, maxTop - minTop));
     const pipeX = W + 36;
-    pipes.push({ x: pipeX, topH, scored: false });
+    const pipeObj = {
+      x: pipeX,
+      topH: baseTopH,
+      baseTopH,
+      gap,
+      oscAmp: mode.oscillateAmp || 0,
+      oscSpeed: mode.oscillateSpeed || 0,
+      oscPhase: Math.random() * Math.PI * 2,
+      scored: false
+    };
+    pipes.push(pipeObj);
 
-    // Spawn collectible coins:
-    // Every 5th pipe spawns a gleaming +3 Star Coin inside the gap;
-    // Other pipes spawn a classic +1 Gold Coin either in the gap or mid-way between pipes!
-    const isStarCoin = pipeCount % 5 === 0;
+    const isStarCoin = pipeCount % mode.starEvery === 0;
+    if (mode.doubleCoins) {
+      // Coin Rush: 1 coin inside the gap (Star every 3rd pipe) + 1 bonus Gold Coin arc between pipes
+      const gapCoinY = baseTopH + gap * (0.36 + Math.random() * 0.28);
+      coins.push({
+        x: pipeX + PIPE_WIDTH / 2,
+        y: gapCoinY,
+        baseY: gapCoinY,
+        value: isStarCoin ? mode.starValue : mode.goldValue,
+        isStar: isStarCoin,
+        phase: Math.random() * Math.PI * 2,
+        collected: false
+      });
+      const arcCoinY = Math.max(120, Math.min(PLAY_H - 120, baseTopH + gap * 0.5 + (Math.random() - 0.5) * 95));
+      coins.push({
+        x: pipeX + PIPE_WIDTH + 68,
+        y: arcCoinY,
+        baseY: arcCoinY,
+        value: mode.goldValue,
+        isStar: false,
+        phase: Math.random() * Math.PI * 2,
+        collected: false
+      });
+      return;
+    }
+
     const inGap = isStarCoin || Math.random() < 0.65;
     const coinX = inGap ? pipeX + PIPE_WIDTH / 2 : pipeX + PIPE_WIDTH + 72;
+    const relOffset = 0.34 + Math.random() * 0.32;
     const coinY = inGap
-      ? topH + PIPE_GAP * (0.34 + Math.random() * 0.32)
-      : Math.max(120, Math.min(PLAY_H - 120, topH + PIPE_GAP * 0.5 + (Math.random() - 0.5) * 110));
+      ? baseTopH + gap * relOffset
+      : Math.max(120, Math.min(PLAY_H - 120, baseTopH + gap * 0.5 + (Math.random() - 0.5) * 110));
 
     coins.push({
       x: coinX,
       y: coinY,
       baseY: coinY,
-      value: isStarCoin ? 3 : 1,
+      pipeRef: inGap && pipeObj.oscAmp > 0 ? pipeObj : null,
+      pipeRelOffset: relOffset,
+      value: isStarCoin ? mode.starValue : mode.goldValue,
       isStar: isStarCoin,
       phase: Math.random() * Math.PI * 2,
       collected: false
@@ -3686,6 +2870,8 @@
   function update(dt) {
     elapsed += dt;
     bird.x = W * 0.28;
+    const mode = getMode();
+    const speed = mode.pipeSpeed;
 
     if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 3.0);
     if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
@@ -3734,24 +2920,27 @@
       // Cozy resting wing with an occasional happy ruffle
       const ruffle = Math.sin(elapsed * 1.35) > 0.86 ? Math.sin(elapsed * 26) * 0.55 : 0;
       bird.wingPhase = -0.35 + ruffle;
+      companionPos.x = startPillar.x + 27;
+      companionPos.y = NEST_PERCH_Y + 3 + Math.sin(elapsed * 3.8 + 1.2) * 2.2;
+      companionPos.rot = Math.sin(elapsed * 2.4) * 0.06;
       return;
     }
 
     if (state === 'playing') {
-      groundScroll = (groundScroll + PIPE_SPEED * dt) % 48;
-      cloudScroll = (cloudScroll + PIPE_SPEED * 0.1 * dt) % 540;
-      mountainScroll = (mountainScroll + PIPE_SPEED * 0.16 * dt) % 540;
-      cityScroll = (cityScroll + PIPE_SPEED * 0.24 * dt) % SKYLINE_SPAN;
-      hillScroll = (hillScroll + PIPE_SPEED * 0.42 * dt) % 540;
+      groundScroll = (groundScroll + speed * dt) % 48;
+      cloudScroll = (cloudScroll + speed * 0.1 * dt) % 540;
+      mountainScroll = (mountainScroll + speed * 0.16 * dt) % 540;
+      cityScroll = (cityScroll + speed * 0.24 * dt) % SKYLINE_SPAN;
+      hillScroll = (hillScroll + speed * 0.42 * dt) % 540;
 
       if (startPillar.active) {
-        startPillar.x -= PIPE_SPEED * dt;
+        startPillar.x -= speed * dt;
         if (startPillar.x < -160) {
           startPillar.active = false;
         }
       }
 
-      bird.vy = Math.min(bird.vy + GRAVITY * dt, MAX_FALL_SPEED);
+      bird.vy = Math.min(bird.vy + mode.gravity * dt, mode.maxFallSpeed);
       bird.y += bird.vy * dt;
 
       if (bird.y < BIRD_RADIUS + 4) {
@@ -3762,7 +2951,7 @@
       if (bird.vy < 160) {
         bird.rotation = Math.max(-0.42, bird.rotation - 4.8 * dt);
       } else {
-        const fallRatio = Math.min(1, (bird.vy - 160) / (MAX_FALL_SPEED - 160));
+        const fallRatio = Math.min(1, (bird.vy - 160) / (mode.maxFallSpeed - 160));
         const targetRot = -0.42 + fallRatio * (Math.PI / 2 + 0.42);
         bird.rotation += (targetRot - bird.rotation) * Math.min(1, dt * 11);
       }
@@ -3770,22 +2959,42 @@
       bird.flapBoost = Math.max(0, bird.flapBoost - dt * 3.5);
       bird.wingPhase += dt * (11 + bird.flapBoost * 18);
 
+      // Spring-damped purely cosmetic companion follow (zero hitbox impact)
+      const targetCompX = bird.x - 36;
+      const targetCompY = Math.max(24, Math.min(PLAY_H - 24, bird.y - 10 + Math.sin(elapsed * 5.2) * 5));
+      const prevCompY = companionPos.y;
+      companionPos.x += (targetCompX - companionPos.x) * Math.min(1, dt * 7.5);
+      companionPos.y += (targetCompY - companionPos.y) * Math.min(1, dt * 7.5);
+      companionPos.rot = Math.max(-0.35, Math.min(0.45, ((companionPos.y - prevCompY) / Math.max(dt, 0.008)) * 0.0014));
+
       trail.push({ x: bird.x - 10, y: bird.y + 2 });
       for (let i = 0; i < trail.length; i++) {
-        trail[i].x -= PIPE_SPEED * dt;
+        trail[i].x -= speed * dt;
       }
-      if (trail.length > 18) trail.shift();
+      if (trail.length > 20) trail.shift();
 
       spawnTimer -= dt;
       if (spawnTimer <= 0) {
         spawnPipe();
-        spawnTimer = PIPE_SPAWN_INTERVAL;
+        spawnTimer = mode.spawnInterval;
+      }
+
+      // Update moving pipes first so attached gap coins track cleanly
+      for (let i = 0; i < pipes.length; i++) {
+        const pipe = pipes[i];
+        if (pipe.oscAmp > 0) {
+          const rawTop = pipe.baseTopH + Math.sin(elapsed * pipe.oscSpeed + pipe.oscPhase) * pipe.oscAmp;
+          pipe.topH = Math.max(88, Math.min(PLAY_H - pipe.gap - 88, rawTop));
+        }
       }
 
       // Update & collect floating coins (with subtle close-range magnetism)
       for (let i = coins.length - 1; i >= 0; i--) {
         const c = coins[i];
-        c.x -= PIPE_SPEED * dt;
+        c.x -= speed * dt;
+        if (c.pipeRef) {
+          c.baseY = c.pipeRef.topH + c.pipeRef.gap * c.pipeRelOffset;
+        }
         c.y = c.baseY + Math.sin(elapsed * 4.2 + c.phase) * 6;
 
         const dx = bird.x - c.x;
@@ -3793,6 +3002,7 @@
         const dist = Math.hypot(dx, dy);
 
         if (dist < 56 && dist > 1) {
+          c.pipeRef = null;
           c.x += (dx / dist) * 240 * dt;
           c.baseY += (dy / dist) * 240 * dt;
           c.y = c.baseY;
@@ -3814,9 +3024,10 @@
 
       for (let i = pipes.length - 1; i >= 0; i--) {
         const pipe = pipes[i];
-        pipe.x -= PIPE_SPEED * dt;
+        pipe.x -= speed * dt;
 
-        const bottomY = pipe.topH + PIPE_GAP;
+        const pipeGap = pipe.gap || PIPE_GAP;
+        const bottomY = pipe.topH + pipeGap;
         const hitTop =
           circleIntersectsRect(bird.x, bird.y, BIRD_RADIUS, pipe.x, -400, PIPE_WIDTH, pipe.topH + 400) ||
           circleIntersectsRect(
@@ -3884,7 +3095,7 @@
             stats.flightsOver10 += 1;
           }
 
-          const gapCenterY = pipe.topH + PIPE_GAP / 2;
+          const gapCenterY = pipe.topH + pipeGap / 2;
           const isCenterPass = Math.abs(bird.y - gapCenterY) <= 32;
           if (isCenterPass) {
             runCenterStreak += 1;
@@ -3899,13 +3110,20 @@
           if (score > (stats.themeBest[activeThemeKey] || 0)) {
             stats.themeBest[activeThemeKey] = score;
           }
+          if (score > (stats.modeBest[activeModeId] || 0)) {
+            stats.modeBest[activeModeId] = score;
+            isNewBest = true;
+          }
           saveStats();
-          if (score > bestScore) {
+          if (activeModeId === 'classic' && score > bestScore) {
             bestScore = score;
             isNewBest = true;
             safeSet(STORAGE_KEY_BEST, bestScore);
-            hudBestVal.textContent = String(bestScore);
           }
+          const displayBest =
+            activeModeId === 'classic' ? Math.max(bestScore, score) : Math.max(stats.modeBest[activeModeId] || 0, score);
+          hudBestVal.textContent = String(displayBest);
+
           audio.score();
           spawnScoreBurst(bird.x + 10, bird.y - 12);
           floatTexts.push({
@@ -3932,9 +3150,11 @@
     }
 
     if (state === 'dying') {
-      bird.vy = Math.min(bird.vy + GRAVITY * 1.15 * dt, MAX_FALL_SPEED * 1.15);
+      bird.vy = Math.min(bird.vy + mode.gravity * 1.15 * dt, mode.maxFallSpeed * 1.15);
       bird.y += bird.vy * dt;
       bird.rotation = Math.min(Math.PI / 2, bird.rotation + 8 * dt);
+      companionPos.y = Math.max(24, companionPos.y - 68 * dt);
+      companionPos.rot = -0.25;
       if (bird.y + BIRD_RADIUS >= PLAY_H) {
         bird.y = PLAY_H - BIRD_RADIUS;
         bird.rotation = Math.PI / 2;
@@ -4525,7 +3745,7 @@
     pipes.forEach((pipe) => {
       const capW = PIPE_WIDTH + PIPE_CAP_OVERHANG * 2;
       const capX = pipe.x - PIPE_CAP_OVERHANG;
-      const bottomY = pipe.topH + PIPE_GAP;
+      const bottomY = pipe.topH + (pipe.gap || PIPE_GAP);
 
       drawModernPipeRect(pipe.x, -12, PIPE_WIDTH, pipe.topH - PIPE_CAP_HEIGHT + 16, 0, theme, false, false);
       ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
@@ -5978,6 +5198,8 @@
   }
 
   function getMedal(pts) {
+    if (pts >= 1500) return { label: 'Transcendent', stops: ['#FFFFFF', '#A5F3FC', '#F472B6'], glow: 'rgba(244,114,182,0.92)' };
+    if (pts >= 1250) return { label: 'Eternal', stops: ['#FEF9C3', '#FB7185', '#FACC15'], glow: 'rgba(251,113,133,0.88)' };
     if (pts >= 1000) return { label: 'Immortal', stops: ['#FFFFFF', '#67E8F9', '#C084FC'], glow: 'rgba(103,232,249,0.85)' };
     if (pts >= 750) return { label: 'Celestial', stops: ['#FEF9C3', '#FACC15', '#EC4899'], glow: 'rgba(250,204,21,0.78)' };
     if (pts >= 500) return { label: 'Astral', stops: ['#F5D0FE', '#C084FC', '#38BDF8'], glow: 'rgba(192,132,252,0.72)' };
@@ -6413,7 +5635,7 @@
   async function fetchBuildFingerprint() {
     if (!window.fetch || !/^https?:$/.test(window.location.protocol)) return null;
     try {
-      const assets = ['./index.html', './style.css', './game.js'];
+      const assets = ['./index.html', './style.css', './catalog.js', './game.js'];
       const responses = await Promise.all(assets.map((url) => fetch(url, { cache: 'no-cache' })));
       if (responses.some((r) => !r.ok)) return null;
       const bodies = await Promise.all(responses.map((r) => r.text()));
@@ -6471,6 +5693,80 @@
 
   // Retroactively unlock any achievements already earned by saved high scores / skins
   evaluateAchievements({ silent: true });
+
+  if (window.__FLAPPY_ENABLE_TEST_HOOK__) {
+    window.__FLAPPY_TEST__ = {
+      getSnapshot: () => ({
+        state,
+        score,
+        bestScore,
+        totalCoins,
+        activeModeId,
+        equippedSkinId,
+        equippedTrailId,
+        equippedCompanionId,
+        unlockedSkins: Array.from(unlockedSkins),
+        unlockedThemes: Array.from(unlockedThemes),
+        unlockedTrails: Array.from(unlockedTrails),
+        unlockedCompanions: Array.from(unlockedCompanions),
+        unlockedAchievements: Array.from(unlockedAchievements),
+        hasAffordableSkin: hasAffordableSkin(),
+        hasAffordableTheme: hasAffordableTheme(),
+        hasAffordableTrail: hasAffordableTrail(),
+        hasAffordableCompanion: hasAffordableCompanion(),
+        hasAffordableShopItem: hasAffordableShopItem(),
+        stats: JSON.parse(JSON.stringify(stats))
+      }),
+      setActiveMode: (id) => setActiveMode(id),
+      setState: (next) => {
+        state = next;
+      },
+      setCoins: (n) => {
+        totalCoins = n;
+        safeSet(STORAGE_KEY_COINS, totalCoins);
+      },
+      setAchievements: (ids) => {
+        unlockedAchievements = new Set(ids);
+      },
+      simulateScore: (pts) => {
+        score = pts;
+        stats.totalPipes += pts;
+        if (pts > (stats.modeBest[activeModeId] || 0)) {
+          stats.modeBest[activeModeId] = pts;
+        }
+        const activeThemeKey = THEME_ORDER[themeIndex];
+        if (pts > (stats.themeBest[activeThemeKey] || 0)) {
+          stats.themeBest[activeThemeKey] = pts;
+        }
+        if (activeModeId === 'classic' && pts > bestScore) {
+          bestScore = pts;
+          safeSet(STORAGE_KEY_BEST, bestScore);
+        }
+        saveStats();
+        evaluateAchievements({ silent: true });
+      },
+      getMedal,
+      drawBirdSprite,
+      drawThemePreview,
+      drawSky,
+      drawModernSkyline,
+      drawMotes,
+      drawModernPipeRect,
+      drawStartSanctuaryBack,
+      drawStartSanctuaryFront,
+      drawTrail,
+      getTrailPreviewFn: () => (typeof drawTrailPreview === 'function' ? drawTrailPreview : null),
+      getCompanionSpriteFn: () => (typeof drawCompanionSprite === 'function' ? drawCompanionSprite : null),
+      openModeModal: () => (typeof openModeModal === 'function' ? openModeModal() : false),
+      openShop,
+      setShopTab,
+      openAchievements,
+      setAchTab,
+      recordShopSpend,
+      evaluateAchievements,
+      render
+    };
+  }
 
   let lastFrame = performance.now();
   function loop(now) {
