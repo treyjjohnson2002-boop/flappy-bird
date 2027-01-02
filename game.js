@@ -2426,224 +2426,331 @@
     updateHudIcons();
   }
 
-  // Build & refresh Shop Grid (Birds OR Worlds & Pipes)
+  // Build & refresh Shop Grid (Birds, Worlds, Flight Trails, Wing Companions)
   function renderShopGrid() {
-    if (tabShopSkins && tabShopThemes) {
-      const isSkins = shopTab === 'skins';
-      tabShopSkins.classList.toggle('is-active', isSkins);
-      tabShopSkins.setAttribute('aria-selected', String(isSkins));
-      tabShopThemes.classList.toggle('is-active', !isSkins);
-      tabShopThemes.setAttribute('aria-selected', String(!isSkins));
-    }
+    const tabMap = [
+      [tabShopSkins, "skins"],
+      [tabShopThemes, "themes"],
+      [tabShopTrails, "trails"],
+      [tabShopCompanions, "companions"]
+    ];
+    tabMap.forEach(([el, key]) => {
+      if (!el) return;
+      const active = shopTab === key;
+      el.classList.toggle("is-active", active);
+      el.setAttribute("aria-selected", String(active));
+    });
 
-    shopGrid.innerHTML = '';
+    shopGrid.innerHTML = "";
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    if (shopTab === 'themes') {
-      THEME_ORDER.forEach((themeId) => {
-        const theme = THEMES[themeId];
-        const owned = unlockedThemes.has(themeId);
-        const equipped = THEME_ORDER[themeIndex] === themeId;
-        const canBuy = !owned && totalCoins >= theme.price;
-
-        const card = document.createElement('div');
-        card.className = `skin-card theme-card${equipped ? ' equipped' : ''}${canBuy ? ' can-buy' : ''}`;
-        card.setAttribute('role', 'listitem');
-
-        const tierTag = document.createElement('span');
-        tierTag.className = `skin-tier tier-${theme.tier}`;
-        tierTag.textContent = theme.price === 0 ? 'classic' : theme.tier;
-        card.appendChild(tierTag);
-
-        const preview = document.createElement('canvas');
-        preview.className = 'theme-preview';
-        const pw = 160;
-        const ph = 100;
-        preview.width = pw * dpr;
-        preview.height = ph * dpr;
-        const pctx = preview.getContext('2d');
-        pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawThemePreview(pctx, theme, pw, ph);
-        card.appendChild(preview);
-
-        const title = document.createElement('div');
-        title.className = 'skin-name';
-        title.textContent = theme.name;
-        card.appendChild(title);
-
-        const sub = document.createElement('div');
-        sub.className = 'theme-subtitle';
-        sub.textContent = theme.subtitle;
-        card.appendChild(sub);
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        if (equipped) {
-          btn.className = 'skin-action-btn is-equipped';
-          btn.textContent = '✓ Active';
-          btn.disabled = true;
-        } else if (owned) {
-          btn.className = 'skin-action-btn is-equip';
-          btn.textContent = 'Equip';
-          btn.addEventListener('click', () => {
-            themeIndex = THEME_ORDER.indexOf(themeId);
-            safeSet(STORAGE_KEY_THEME, themeId);
-            audio.swoosh();
-            renderShopGrid();
-            updateHudIcons();
-          });
-        } else if (canBuy) {
-          btn.className = 'skin-action-btn is-buy';
-          btn.innerHTML = `<span class="coin-emblem" aria-hidden="true"></span><span>${theme.price}</span>`;
-          btn.addEventListener('click', () => {
-            if (totalCoins < theme.price) return;
-            totalCoins -= theme.price;
-            safeSet(STORAGE_KEY_COINS, totalCoins);
-            unlockedThemes.add(themeId);
-            saveUnlockedThemes();
-            themeIndex = THEME_ORDER.indexOf(themeId);
-            safeSet(STORAGE_KEY_THEME, themeId);
-            audio.unlock();
-            evaluateAchievements();
-            renderShopGrid();
-            updateHudIcons();
-          });
-        } else {
-          btn.className = 'skin-action-btn is-locked';
-          btn.disabled = true;
-          btn.innerHTML = `<span class="coin-emblem" aria-hidden="true"></span><span>${theme.price}</span>`;
-        }
-
-        card.appendChild(btn);
-        shopGrid.appendChild(card);
-      });
-      return;
-    }
-
     const ctxData = getAchievementContext();
-    const shopSkins = BIRD_SKINS.filter((s) => !s.achievementId);
-    const achSkins = BIRD_SKINS.filter((s) => Boolean(s.achievementId));
 
     const appendSectionHeader = (titleText, countText) => {
-      const hdr = document.createElement('div');
-      hdr.className = 'shop-section-header';
-      const titleEl = document.createElement('span');
-      titleEl.className = 'shop-section-title';
+      const hdr = document.createElement("div");
+      hdr.className = "shop-section-header";
+      const titleEl = document.createElement("span");
+      titleEl.className = "shop-section-title";
       titleEl.textContent = titleText;
-      const countEl = document.createElement('span');
-      countEl.className = 'shop-section-count tabular';
+      const countEl = document.createElement("span");
+      countEl.className = "shop-section-count tabular";
       countEl.textContent = countText;
       hdr.appendChild(titleEl);
       hdr.appendChild(countEl);
       shopGrid.appendChild(hdr);
     };
 
-    const appendSkinCard = (skin) => {
-      const isAchSkin = Boolean(skin.achievementId);
-      const linkedAch = isAchSkin ? ACH_BY_ID[skin.achievementId] : null;
-      const owned = unlockedSkins.has(skin.id);
-      const equipped = equippedSkinId === skin.id;
-      const canBuy = !isAchSkin && !owned && totalCoins >= skin.price;
-
-      const card = document.createElement('div');
-      card.className = `skin-card${equipped ? ' equipped' : ''}${canBuy ? ' can-buy' : ''}${
-        isAchSkin ? ` is-ach-skin${owned ? ' is-ach-unlocked' : ' is-ach-locked'}` : ''
+    const appendGenericCard = ({
+      tierText,
+      tierClass,
+      nameText,
+      subText,
+      isAchItem,
+      linkedAch,
+      owned,
+      equipped,
+      price,
+      extraCardClass,
+      equippedLabel,
+      onEquip,
+      onBuy,
+      buildPreview
+    }) => {
+      const canBuy = !isAchItem && !owned && price > 0 && totalCoins >= price;
+      const card = document.createElement("div");
+      card.className = `skin-card${extraCardClass ? " " + extraCardClass : ""}${equipped ? " equipped" : ""}${canBuy ? " can-buy" : ""}${
+        isAchItem ? ` is-ach-skin${owned ? " is-ach-unlocked" : " is-ach-locked"}` : ""
       }`;
-      card.setAttribute('role', 'listitem');
+      card.setAttribute("role", "listitem");
 
-      const tierTag = document.createElement('span');
-      tierTag.className = `skin-tier tier-${skin.tier}`;
-      tierTag.textContent = skin.tier;
+      const tierTag = document.createElement("span");
+      tierTag.className = `skin-tier tier-${tierClass}`;
+      tierTag.textContent = tierText;
       card.appendChild(tierTag);
 
-      const preview = document.createElement('canvas');
-      preview.className = 'skin-preview';
-      preview.width = 84 * dpr;
-      preview.height = 62 * dpr;
-      const pctx = preview.getContext('2d');
-      pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawBirdSprite(pctx, skin, { x: 40, y: 36, rotation: -0.08, wingPhase: 0.5, scale: 1.0, time: 0.4 });
-      card.appendChild(preview);
+      card.appendChild(buildPreview());
 
-      const title = document.createElement('div');
-      title.className = 'skin-name';
-      title.textContent = skin.name;
+      const title = document.createElement("div");
+      title.className = "skin-name";
+      title.textContent = nameText;
       card.appendChild(title);
 
       if (linkedAch) {
-        const hint = document.createElement('div');
-        hint.className = 'skin-unlock-hint';
+        const hint = document.createElement("div");
+        hint.className = "skin-unlock-hint";
         hint.textContent = owned ? `✦ ${linkedAch.name}` : `Feat: ${linkedAch.name}`;
         card.appendChild(hint);
+      } else if (subText) {
+        const sub = document.createElement("div");
+        sub.className = "theme-subtitle";
+        sub.textContent = subText;
+        card.appendChild(sub);
       }
 
-      const btn = document.createElement('button');
-      btn.type = 'button';
+      const btn = document.createElement("button");
+      btn.type = "button";
       if (equipped) {
-        btn.className = 'skin-action-btn is-equipped';
-        btn.textContent = '✓ Equipped';
+        btn.className = "skin-action-btn is-equipped";
+        btn.textContent = equippedLabel || "✓ Equipped";
         btn.disabled = true;
       } else if (owned) {
-        btn.className = 'skin-action-btn is-equip';
-        btn.textContent = 'Equip';
-        btn.addEventListener('click', () => {
-          equippedSkinId = skin.id;
-          safeSet(STORAGE_KEY_SKIN_ID, equippedSkinId);
+        btn.className = "skin-action-btn is-equip";
+        btn.textContent = "Equip";
+        btn.addEventListener("click", () => {
+          onEquip();
           audio.swoosh();
           renderShopGrid();
           updateHudIcons();
         });
-      } else if (isAchSkin && linkedAch) {
+      } else if (isAchItem && linkedAch) {
         const prog = linkedAch.progress(ctxData);
-        btn.className = 'skin-action-btn is-feat-lock';
+        btn.className = "skin-action-btn is-feat-lock";
         btn.textContent = `🏆 ${prog.label}`;
         btn.title = `${linkedAch.name}: ${linkedAch.desc}`;
-        btn.addEventListener('click', () => {
-          openAchievements({ tab: 'skins', highlightId: linkedAch.id });
+        btn.addEventListener("click", () => {
+          const targetTab = linkedAch.category === "mastery" ? "mastery" : "skins";
+          openAchievements({ tab: targetTab, highlightId: linkedAch.id });
         });
       } else if (canBuy) {
-        btn.className = 'skin-action-btn is-buy';
-        btn.innerHTML = `<span class="coin-emblem" aria-hidden="true"></span><span>${skin.price}</span>`;
-        btn.addEventListener('click', () => {
-          if (totalCoins < skin.price) return;
-          totalCoins -= skin.price;
+        btn.className = "skin-action-btn is-buy";
+        btn.innerHTML = `<span class="coin-emblem" aria-hidden="true"></span><span>${price.toLocaleString()}</span>`;
+        btn.addEventListener("click", () => {
+          if (totalCoins < price) return;
+          totalCoins -= price;
           safeSet(STORAGE_KEY_COINS, totalCoins);
-          unlockedSkins.add(skin.id);
-          saveUnlockedSkins();
-          equippedSkinId = skin.id;
-          safeSet(STORAGE_KEY_SKIN_ID, equippedSkinId);
+          recordShopSpend(price);
+          onBuy();
           audio.unlock();
           evaluateAchievements();
           renderShopGrid();
           updateHudIcons();
         });
       } else {
-        btn.className = 'skin-action-btn is-locked';
+        btn.className = "skin-action-btn is-locked";
         btn.disabled = true;
-        btn.innerHTML = `<span class="coin-emblem" aria-hidden="true"></span><span>${skin.price}</span>`;
+        btn.innerHTML = `<span class="coin-emblem" aria-hidden="true"></span><span>${price.toLocaleString()}</span>`;
       }
 
       card.appendChild(btn);
       shopGrid.appendChild(card);
     };
 
-    const shopOwnedCount = shopSkins.filter((s) => unlockedSkins.has(s.id)).length;
-    const achOwnedCount = achSkins.filter((s) => unlockedSkins.has(s.id)).length;
+    if (shopTab === "themes") {
+      const shopThemes = THEME_ORDER.filter((id) => !THEMES[id].achievementId);
+      const achThemes = THEME_ORDER.filter((id) => Boolean(THEMES[id].achievementId));
+      const appendThemeCard = (themeId) => {
+        const theme = THEMES[themeId];
+        const isAch = Boolean(theme.achievementId);
+        appendGenericCard({
+          tierText: !isAch && theme.price === 0 ? "classic" : theme.tier,
+          tierClass: theme.tier,
+          nameText: theme.name,
+          subText: theme.subtitle,
+          isAchItem: isAch,
+          linkedAch: isAch ? ACH_BY_ID[theme.achievementId] : null,
+          owned: unlockedThemes.has(themeId),
+          equipped: THEME_ORDER[themeIndex] === themeId,
+          price: theme.price,
+          extraCardClass: "theme-card",
+          equippedLabel: "✓ Active",
+          onEquip: () => {
+            themeIndex = THEME_ORDER.indexOf(themeId);
+            safeSet(STORAGE_KEY_THEME, themeId);
+          },
+          onBuy: () => {
+            unlockedThemes.add(themeId);
+            saveUnlockedThemes();
+            themeIndex = THEME_ORDER.indexOf(themeId);
+            safeSet(STORAGE_KEY_THEME, themeId);
+          },
+          buildPreview: () => {
+            const preview = document.createElement("canvas");
+            preview.className = "theme-preview";
+            const pw = 160;
+            const ph = 100;
+            preview.width = pw * dpr;
+            preview.height = ph * dpr;
+            const pctx = preview.getContext("2d");
+            pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawThemePreview(pctx, theme, pw, ph);
+            return preview;
+          }
+        });
+      };
+      appendSectionHeader("Shop Worlds", `${shopThemes.filter((id) => unlockedThemes.has(id)).length} / ${shopThemes.length}`);
+      shopThemes.forEach(appendThemeCard);
+      appendSectionHeader("Achievement Worlds", `${achThemes.filter((id) => unlockedThemes.has(id)).length} / ${achThemes.length}`);
+      achThemes.forEach(appendThemeCard);
+      return;
+    }
 
-    appendSectionHeader('Shop Birds', `${shopOwnedCount} / ${shopSkins.length}`);
+    if (shopTab === "trails") {
+      const shopTrails = TRAILS.filter((t) => !t.achievementId);
+      const achTrails = TRAILS.filter((t) => Boolean(t.achievementId));
+      const appendTrailCard = (tr) => {
+        const isAch = Boolean(tr.achievementId);
+        appendGenericCard({
+          tierText: tr.tier,
+          tierClass: tr.tier,
+          nameText: tr.name,
+          subText: tr.subtitle,
+          isAchItem: isAch,
+          linkedAch: isAch ? ACH_BY_ID[tr.achievementId] : null,
+          owned: unlockedTrails.has(tr.id),
+          equipped: equippedTrailId === tr.id,
+          price: tr.price,
+          extraCardClass: "theme-card",
+          equippedLabel: "✓ Active",
+          onEquip: () => {
+            equippedTrailId = tr.id;
+            safeSet(STORAGE_KEY_TRAIL_ID, equippedTrailId);
+          },
+          onBuy: () => {
+            unlockedTrails.add(tr.id);
+            saveUnlockedTrails();
+            equippedTrailId = tr.id;
+            safeSet(STORAGE_KEY_TRAIL_ID, equippedTrailId);
+          },
+          buildPreview: () => {
+            const preview = document.createElement("canvas");
+            preview.className = "trail-preview";
+            const pw = 148;
+            const ph = 54;
+            preview.width = pw * dpr;
+            preview.height = ph * dpr;
+            const pctx = preview.getContext("2d");
+            pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawTrailPreview(pctx, tr, pw, ph);
+            return preview;
+          }
+        });
+      };
+      appendSectionHeader("Shop Flight Trails", `${shopTrails.filter((t) => unlockedTrails.has(t.id)).length} / ${shopTrails.length}`);
+      shopTrails.forEach(appendTrailCard);
+      appendSectionHeader("Achievement Trails", `${achTrails.filter((t) => unlockedTrails.has(t.id)).length} / ${achTrails.length}`);
+      achTrails.forEach(appendTrailCard);
+      return;
+    }
+
+    if (shopTab === "companions") {
+      const shopComps = COMPANIONS.filter((c) => !c.achievementId);
+      const achComps = COMPANIONS.filter((c) => Boolean(c.achievementId));
+      const appendCompCard = (comp) => {
+        const isAch = Boolean(comp.achievementId);
+        appendGenericCard({
+          tierText: comp.tier,
+          tierClass: comp.tier,
+          nameText: comp.name,
+          subText: comp.subtitle,
+          isAchItem: isAch,
+          linkedAch: isAch ? ACH_BY_ID[comp.achievementId] : null,
+          owned: unlockedCompanions.has(comp.id),
+          equipped: equippedCompanionId === comp.id,
+          price: comp.price,
+          extraCardClass: "",
+          equippedLabel: "✓ Equipped",
+          onEquip: () => {
+            equippedCompanionId = comp.id;
+            safeSet(STORAGE_KEY_COMPANION_ID, equippedCompanionId);
+          },
+          onBuy: () => {
+            unlockedCompanions.add(comp.id);
+            saveUnlockedCompanions();
+            equippedCompanionId = comp.id;
+            safeSet(STORAGE_KEY_COMPANION_ID, equippedCompanionId);
+          },
+          buildPreview: () => {
+            const preview = document.createElement("canvas");
+            preview.className = "companion-preview";
+            preview.width = 84 * dpr;
+            preview.height = 62 * dpr;
+            const pctx = preview.getContext("2d");
+            pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawCompanionSprite(pctx, comp, { x: 42, y: 34, rotation: -0.05, scale: 1.35, time: 0.5, preview: true });
+            return preview;
+          }
+        });
+      };
+      appendSectionHeader("Shop Wing Buddies", `${shopComps.filter((c) => unlockedCompanions.has(c.id)).length} / ${shopComps.length}`);
+      shopComps.forEach(appendCompCard);
+      appendSectionHeader("Achievement Buddies", `${achComps.filter((c) => unlockedCompanions.has(c.id)).length} / ${achComps.length}`);
+      achComps.forEach(appendCompCard);
+      return;
+    }
+
+    // Birds tab (default)
+    const shopSkins = BIRD_SKINS.filter((s) => !s.achievementId);
+    const achSkins = BIRD_SKINS.filter((s) => Boolean(s.achievementId));
+    const appendSkinCard = (skin) => {
+      const isAch = Boolean(skin.achievementId);
+      appendGenericCard({
+        tierText: skin.tier,
+        tierClass: skin.tier,
+        nameText: skin.name,
+        subText: "",
+        isAchItem: isAch,
+        linkedAch: isAch ? ACH_BY_ID[skin.achievementId] : null,
+        owned: unlockedSkins.has(skin.id),
+        equipped: equippedSkinId === skin.id,
+        price: skin.price,
+        extraCardClass: "",
+        equippedLabel: "✓ Equipped",
+        onEquip: () => {
+          equippedSkinId = skin.id;
+          safeSet(STORAGE_KEY_SKIN_ID, equippedSkinId);
+        },
+        onBuy: () => {
+          unlockedSkins.add(skin.id);
+          saveUnlockedSkins();
+          equippedSkinId = skin.id;
+          safeSet(STORAGE_KEY_SKIN_ID, equippedSkinId);
+        },
+        buildPreview: () => {
+          const preview = document.createElement("canvas");
+          preview.className = "skin-preview";
+          preview.width = 84 * dpr;
+          preview.height = 62 * dpr;
+          const pctx = preview.getContext("2d");
+          pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawBirdSprite(pctx, skin, { x: 40, y: 36, rotation: -0.08, wingPhase: 0.5, scale: 1.0, time: 0.4 });
+          return preview;
+        }
+      });
+    };
+
+    appendSectionHeader("Shop Birds", `${shopSkins.filter((s) => unlockedSkins.has(s.id)).length} / ${shopSkins.length}`);
     shopSkins.forEach(appendSkinCard);
-
-    appendSectionHeader('Achievement Birds', `${achOwnedCount} / ${achSkins.length}`);
+    appendSectionHeader("Achievement Birds", `${achSkins.filter((s) => unlockedSkins.has(s.id)).length} / ${achSkins.length}`);
     achSkins.forEach(appendSkinCard);
   }
 
   function setAchTab(nextTab) {
     if (achTab === nextTab) return;
     achTab = nextTab;
-    if (achTab === 'sanctuary') unseenSanctuaryAch = false;
-    else unseenSkinAch = false;
-    hasUnseenAchievements = unseenSanctuaryAch || unseenSkinAch;
-    if (!hasUnseenAchievements) safeSet(STORAGE_KEY_ACH_UNSEEN, '0');
+    if (achTab === "sanctuary") unseenSanctuaryAch = false;
+    else if (achTab === "skins") unseenSkinAch = false;
+    else if (achTab === "mastery") unseenMasteryAch = false;
+    hasUnseenAchievements = unseenSanctuaryAch || unseenSkinAch || unseenMasteryAch;
+    if (!hasUnseenAchievements) safeSet(STORAGE_KEY_ACH_UNSEEN, "0");
     audio.swoosh();
     renderAchievementsList();
     updateHudIcons();
@@ -2651,118 +2758,182 @@
 
   function renderAchievementsList() {
     const ctxData = getAchievementContext();
-    const isSkinsTab = achTab === 'skins';
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    if (tabAchSanctuary && tabAchSkins) {
-      tabAchSanctuary.classList.toggle('is-active', !isSkinsTab);
-      tabAchSanctuary.setAttribute('aria-selected', String(!isSkinsTab));
-      tabAchSkins.classList.toggle('is-active', isSkinsTab);
-      tabAchSkins.setAttribute('aria-selected', String(isSkinsTab));
-    }
+    [
+      [tabAchSanctuary, "sanctuary"],
+      [tabAchSkins, "skins"],
+      [tabAchMastery, "mastery"]
+    ].forEach(([el, key]) => {
+      if (!el) return;
+      const active = achTab === key;
+      el.classList.toggle("is-active", active);
+      el.setAttribute("aria-selected", String(active));
+    });
 
     const sanctuaryCount = SANCTUARY_ACHIEVEMENTS.filter((a) => unlockedAchievements.has(a.id)).length;
     const skinAchCount = SKIN_ACHIEVEMENTS.filter((a) => unlockedAchievements.has(a.id)).length;
-    const listItems = isSkinsTab ? SKIN_ACHIEVEMENTS : SANCTUARY_ACHIEVEMENTS;
-    const activeCount = isSkinsTab ? skinAchCount : sanctuaryCount;
+    const masteryCount = MASTERY_ACHIEVEMENTS.filter((a) => unlockedAchievements.has(a.id)).length;
+    const listItems =
+      achTab === "skins" ? SKIN_ACHIEVEMENTS : achTab === "mastery" ? MASTERY_ACHIEVEMENTS : SANCTUARY_ACHIEVEMENTS;
+    const activeCount = achTab === "skins" ? skinAchCount : achTab === "mastery" ? masteryCount : sanctuaryCount;
     const activeTotal = listItems.length;
-    const pct = Math.round((activeCount / activeTotal) * 100);
+    const pct = Math.round((activeCount / Math.max(1, activeTotal)) * 100);
+    const hasGC = ctxData.hasGrandCollector;
 
-    if (isSkinsTab) {
+    if (achTierPill) {
+      achTierPill.classList.toggle("is-grand-collector", hasGC);
+    }
+    if (achTab === "skins") {
       achProgress.textContent = `${skinAchCount} / ${SKIN_ACHIEVEMENTS.length} Exclusive Bird Skins Earned`;
-      achTierPill.textContent = skinAchCount === SKIN_ACHIEVEMENTS.length ? 'ALL 10 Earned' : `${skinAchCount} / 10 Skins`;
+      achTierPill.textContent = hasGC
+        ? "★ Grand Collector"
+        : skinAchCount === SKIN_ACHIEVEMENTS.length
+          ? `ALL ${SKIN_ACHIEVEMENTS.length} Earned`
+          : `${skinAchCount} / ${SKIN_ACHIEVEMENTS.length} Skins`;
       achOverviewFill.style.width = `${pct}%`;
       achOverviewMeta.textContent =
         skinAchCount === SKIN_ACHIEVEMENTS.length
-          ? 'Every exclusive achievement bird skin is unlocked!'
-          : `Complete feats to unlock 10 exclusive bird skins • ${stats.totalPipes.toLocaleString()} pipes cleared`;
+          ? "Every exclusive achievement bird skin is unlocked!"
+          : `Complete feats to unlock ${SKIN_ACHIEVEMENTS.length} exclusive bird skins • ${stats.totalPipes.toLocaleString()} pipes cleared`;
+    } else if (achTab === "mastery") {
+      achProgress.textContent = `${masteryCount} / ${MASTERY_ACHIEVEMENTS.length} Mastery & Challenge Feats`;
+      achTierPill.textContent = hasGC ? "★ Grand Collector" : `${masteryCount} / ${MASTERY_ACHIEVEMENTS.length} Mastery`;
+      achOverviewFill.style.width = `${pct}%`;
+      achOverviewMeta.textContent =
+        masteryCount === MASTERY_ACHIEVEMENTS.length
+          ? "Every Mastery World, Trail, Companion & Badge is unlocked!"
+          : `Unlock exclusive Worlds, Trails, Companions & Prestige • ${stats.totalCoinsSpent.toLocaleString()} coins spent`;
     } else {
       achProgress.textContent = `${sanctuaryCount} / ${SANCTUARY_ACHIEVEMENTS.length} Pillar & Nest Upgrades`;
-      achTierPill.textContent = sanctuaryCount === SANCTUARY_ACHIEVEMENTS.length ? 'MAX Sanctuary' : `Nest Lv. ${sanctuaryCount}`;
+      achTierPill.textContent = hasGC
+        ? "★ Grand Collector"
+        : sanctuaryCount === SANCTUARY_ACHIEVEMENTS.length
+          ? "MAX Sanctuary"
+          : `Nest Lv. ${sanctuaryCount}`;
       achOverviewFill.style.width = `${pct}%`;
       achOverviewMeta.textContent =
         sanctuaryCount === SANCTUARY_ACHIEVEMENTS.length
-          ? 'Your starting sanctuary is completely maxed out!'
+          ? "Your starting sanctuary is completely maxed out!"
           : `Every feat permanently builds onto your starting pillar & nest • ${stats.totalPipes.toLocaleString()} pipes cleared`;
     }
 
-    achList.innerHTML = '';
+    achList.innerHTML = "";
 
     listItems.forEach((ach) => {
       const unlocked = unlockedAchievements.has(ach.id);
       const prog = ach.progress(ctxData);
       const fillPct = unlocked ? 100 : Math.min(100, Math.round((prog.current / Math.max(1, prog.target)) * 100));
       const skinReward = ach.unlocksSkin ? SKIN_BY_ID[ach.unlocksSkin] : null;
+      const themeReward = ach.unlocksTheme ? THEMES[ach.unlocksTheme] : null;
+      const trailReward = ach.unlocksTrail ? TRAIL_BY_ID[ach.unlocksTrail] : null;
+      const compReward = ach.unlocksCompanion ? COMPANION_BY_ID[ach.unlocksCompanion] : null;
+      const hasCosmeticReward = Boolean(skinReward || themeReward || trailReward || compReward);
 
-      const card = document.createElement('div');
-      card.className = `ach-card${unlocked ? ` unlocked tier-${ach.tier}-card` : ''}${
-        highlightedAchId === ach.id ? ' is-highlighted' : ''
+      const card = document.createElement("div");
+      card.className = `ach-card${unlocked ? ` unlocked tier-${ach.tier}-card` : ""}${
+        highlightedAchId === ach.id ? " is-highlighted" : ""
       }`;
       card.dataset.achId = ach.id;
-      card.setAttribute('role', 'listitem');
+      card.setAttribute("role", "listitem");
 
-      if (skinReward) {
-        const badgeWrap = document.createElement('div');
-        badgeWrap.className = 'ach-skin-badge';
-        const preview = document.createElement('canvas');
-        preview.className = 'ach-skin-preview';
+      if (skinReward || themeReward || trailReward || compReward) {
+        const badgeWrap = document.createElement("div");
+        badgeWrap.className = "ach-skin-badge";
+        const preview = document.createElement("canvas");
+        preview.className = "ach-skin-preview";
         preview.width = 52 * dpr;
         preview.height = 44 * dpr;
-        const pctx = preview.getContext('2d');
+        const pctx = preview.getContext("2d");
         pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawBirdSprite(pctx, skinReward, { x: 25, y: 24, rotation: -0.06, wingPhase: 0.5, scale: 0.68, time: 0.4 });
+        if (skinReward) {
+          drawBirdSprite(pctx, skinReward, { x: 25, y: 24, rotation: -0.06, wingPhase: 0.5, scale: 0.68, time: 0.4 });
+        } else if (themeReward) {
+          drawThemePreview(pctx, themeReward, 52, 44);
+        } else if (trailReward) {
+          drawTrailPreview(pctx, trailReward, 52, 44);
+        } else if (compReward) {
+          drawCompanionSprite(pctx, compReward, { x: 26, y: 23, rotation: -0.05, scale: 1.0, time: 0.5, preview: true });
+        }
         badgeWrap.appendChild(preview);
         card.appendChild(badgeWrap);
       } else {
-        const icon = document.createElement('div');
-        icon.className = 'ach-icon-badge';
+        const icon = document.createElement("div");
+        icon.className = "ach-icon-badge";
         icon.textContent = ach.icon;
-        icon.setAttribute('aria-hidden', 'true');
+        icon.setAttribute("aria-hidden", "true");
         card.appendChild(icon);
       }
 
-      const content = document.createElement('div');
-      content.className = 'ach-content';
+      const content = document.createElement("div");
+      content.className = "ach-content";
 
-      const topRow = document.createElement('div');
-      topRow.className = 'ach-top-row';
+      const topRow = document.createElement("div");
+      topRow.className = "ach-top-row";
 
-      const name = document.createElement('div');
-      name.className = 'ach-name';
+      const name = document.createElement("div");
+      name.className = "ach-name";
       name.textContent = ach.name;
       topRow.appendChild(name);
 
-      const badge = document.createElement('span');
+      const badge = document.createElement("span");
       badge.className = `ach-badge-pill tier-${ach.tier}`;
-      badge.textContent = unlocked ? (skinReward ? '✓ Unlocked' : '✓ Built') : `+${ach.reward} 🪙`;
+      badge.textContent = unlocked ? (hasCosmeticReward || ach.prestigeBadge ? "✓ Unlocked" : "✓ Built") : `+${ach.reward} 🪙`;
       topRow.appendChild(badge);
       content.appendChild(topRow);
 
-      const desc = document.createElement('div');
-      desc.className = 'ach-desc';
+      const desc = document.createElement("div");
+      desc.className = "ach-desc";
       desc.textContent = ach.desc;
       content.appendChild(desc);
 
-      if (skinReward) {
-        const footer = document.createElement('div');
-        footer.className = 'ach-skin-footer';
-
-        const visTag = document.createElement('div');
-        visTag.className = 'ach-visual-tag';
-        visTag.textContent = unlocked ? `✦ Skin: ${skinReward.name}` : `✧ Unlocks: ${skinReward.name}`;
+      if (hasCosmeticReward) {
+        const footer = document.createElement("div");
+        footer.className = "ach-skin-footer";
+        const rewardName = skinReward
+          ? `Skin: ${skinReward.name}`
+          : themeReward
+            ? `World: ${themeReward.name}`
+            : trailReward
+              ? `Trail: ${trailReward.name}`
+              : `Buddy: ${compReward.name}`;
+        const visTag = document.createElement("div");
+        visTag.className = "ach-visual-tag";
+        visTag.textContent = unlocked ? `✦ ${rewardName}` : `✧ Unlocks ${rewardName}`;
         footer.appendChild(visTag);
 
-        if (unlocked && unlockedSkins.has(skinReward.id)) {
-          const isEq = equippedSkinId === skinReward.id;
-          const eqBtn = document.createElement('button');
-          eqBtn.type = 'button';
-          eqBtn.className = `ach-equip-btn${isEq ? ' is-equipped' : ''}`;
-          eqBtn.textContent = isEq ? '✓ Equipped' : 'Equip';
+        const canEquip =
+          unlocked &&
+          ((skinReward && unlockedSkins.has(skinReward.id)) ||
+            (themeReward && unlockedThemes.has(themeReward.id)) ||
+            (trailReward && unlockedTrails.has(trailReward.id)) ||
+            (compReward && unlockedCompanions.has(compReward.id)));
+        if (canEquip) {
+          const isEq =
+            (skinReward && equippedSkinId === skinReward.id) ||
+            (themeReward && THEME_ORDER[themeIndex] === themeReward.id) ||
+            (trailReward && equippedTrailId === trailReward.id) ||
+            (compReward && equippedCompanionId === compReward.id);
+          const eqBtn = document.createElement("button");
+          eqBtn.type = "button";
+          eqBtn.className = `ach-equip-btn${isEq ? " is-equipped" : ""}`;
+          eqBtn.textContent = isEq ? "✓ Equipped" : "Equip";
           eqBtn.disabled = isEq;
           if (!isEq) {
-            eqBtn.addEventListener('click', () => {
-              equippedSkinId = skinReward.id;
-              safeSet(STORAGE_KEY_SKIN_ID, equippedSkinId);
+            eqBtn.addEventListener("click", () => {
+              if (skinReward) {
+                equippedSkinId = skinReward.id;
+                safeSet(STORAGE_KEY_SKIN_ID, equippedSkinId);
+              } else if (themeReward) {
+                themeIndex = THEME_ORDER.indexOf(themeReward.id);
+                safeSet(STORAGE_KEY_THEME, themeReward.id);
+              } else if (trailReward) {
+                equippedTrailId = trailReward.id;
+                safeSet(STORAGE_KEY_TRAIL_ID, equippedTrailId);
+              } else if (compReward) {
+                equippedCompanionId = compReward.id;
+                safeSet(STORAGE_KEY_COMPANION_ID, equippedCompanionId);
+              }
               audio.swoosh();
               renderAchievementsList();
               updateHudIcons();
@@ -2770,29 +2941,28 @@
           }
           footer.appendChild(eqBtn);
         }
-
         content.appendChild(footer);
       } else {
-        const visTag = document.createElement('div');
-        visTag.className = 'ach-visual-tag';
-        visTag.textContent = `${unlocked ? '✦ Active:' : '✧ Builds:'} ${ach.visualLabel}`;
+        const visTag = document.createElement("div");
+        visTag.className = "ach-visual-tag";
+        visTag.textContent = `${unlocked ? "✦ Active:" : "✧ Builds:"} ${ach.visualLabel}`;
         content.appendChild(visTag);
       }
 
-      const progRow = document.createElement('div');
-      progRow.className = 'ach-progress-row';
+      const progRow = document.createElement("div");
+      progRow.className = "ach-progress-row";
 
-      const track = document.createElement('div');
-      track.className = 'ach-progress-track';
-      const fill = document.createElement('div');
-      fill.className = 'ach-progress-fill';
+      const track = document.createElement("div");
+      track.className = "ach-progress-track";
+      const fill = document.createElement("div");
+      fill.className = "ach-progress-fill";
       fill.style.width = `${fillPct}%`;
       track.appendChild(fill);
       progRow.appendChild(track);
 
-      const label = document.createElement('div');
-      label.className = 'ach-progress-label tabular';
-      label.textContent = unlocked ? 'Complete' : prog.label;
+      const label = document.createElement("div");
+      label.className = "ach-progress-label tabular";
+      label.textContent = unlocked ? "Complete" : prog.label;
       progRow.appendChild(label);
 
       content.appendChild(progRow);
@@ -2803,10 +2973,12 @@
 
   function openAchievements(opts = {}) {
     const { tab = null, highlightId = null } = opts;
-    if (tab === 'sanctuary' || tab === 'skins') {
+    if (tab === "sanctuary" || tab === "skins" || tab === "mastery") {
       achTab = tab;
+    } else if (unseenMasteryAch && !unseenSanctuaryAch && !unseenSkinAch) {
+      achTab = "mastery";
     } else if (unseenSkinAch && !unseenSanctuaryAch) {
-      achTab = 'skins';
+      achTab = "skins";
     }
     highlightedAchId = highlightId;
 
@@ -2814,15 +2986,20 @@
       shopOpen = false;
       shopOverlay.hidden = true;
     }
-    if (!achOpen && state === 'playing') {
-      state = 'paused';
+    if (modeOpen && modeOverlay) {
+      modeOpen = false;
+      modeOverlay.hidden = true;
+    }
+    if (!achOpen && state === "playing") {
+      state = "paused";
       pausedByModal = true;
     }
     achOpen = true;
-    if (achTab === 'sanctuary') unseenSanctuaryAch = false;
-    else unseenSkinAch = false;
-    hasUnseenAchievements = unseenSanctuaryAch || unseenSkinAch;
-    if (!hasUnseenAchievements) safeSet(STORAGE_KEY_ACH_UNSEEN, '0');
+    if (achTab === "sanctuary") unseenSanctuaryAch = false;
+    else if (achTab === "skins") unseenSkinAch = false;
+    else if (achTab === "mastery") unseenMasteryAch = false;
+    hasUnseenAchievements = unseenSanctuaryAch || unseenSkinAch || unseenMasteryAch;
+    if (!hasUnseenAchievements) safeSet(STORAGE_KEY_ACH_UNSEEN, "0");
     audio.swoosh();
     renderAchievementsList();
     updateHudIcons();
@@ -2832,7 +3009,7 @@
       requestAnimationFrame(() => {
         const targetCard = achList.querySelector(`[data-ach-id="${highlightId}"]`);
         if (targetCard) {
-          targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
         }
       });
     }
@@ -2843,7 +3020,7 @@
     achOpen = false;
     highlightedAchId = null;
     achOverlay.hidden = true;
-    if (pausedByModal && state === 'paused' && !shopOpen) {
+    if (pausedByModal && state === "paused" && !shopOpen) {
       pausedByModal = false;
     }
     updateHudIcons();
@@ -2856,8 +3033,12 @@
       achOpen = false;
       achOverlay.hidden = true;
     }
-    if (state === 'playing') {
-      state = 'paused';
+    if (modeOpen && modeOverlay) {
+      modeOpen = false;
+      modeOverlay.hidden = true;
+    }
+    if (state === "playing") {
+      state = "paused";
       pausedByModal = true;
     }
     shopOpen = true;
@@ -2871,9 +3052,94 @@
     if (!shopOpen) return;
     shopOpen = false;
     shopOverlay.hidden = true;
-    if (pausedByModal && state === 'paused' && !achOpen) {
+    if (pausedByModal && state === "paused" && !achOpen) {
       pausedByModal = false;
     }
+    updateHudIcons();
+    canvas.focus({ preventScroll: true });
+  }
+
+  function renderModesList() {
+    if (!modeList) return;
+    modeList.innerHTML = "";
+    GAME_MODES.forEach((m) => {
+      const isActive = activeModeId === m.id;
+      const mb = m.id === "classic" ? bestScore : stats.modeBest[m.id] || 0;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `mode-card${isActive ? " is-active" : ""}`;
+      card.setAttribute("role", "listitem");
+
+      const iconBox = document.createElement("div");
+      iconBox.className = "mode-icon-box";
+      iconBox.textContent = m.icon;
+      iconBox.setAttribute("aria-hidden", "true");
+      card.appendChild(iconBox);
+
+      const body = document.createElement("div");
+      body.className = "mode-body";
+
+      const topRow = document.createElement("div");
+      topRow.className = "mode-top-row";
+      const nameEl = document.createElement("div");
+      nameEl.className = "mode-name";
+      nameEl.textContent = m.name;
+      const payoutEl = document.createElement("span");
+      payoutEl.className = "mode-payout-pill";
+      payoutEl.textContent = m.badge;
+      topRow.appendChild(nameEl);
+      topRow.appendChild(payoutEl);
+      body.appendChild(topRow);
+
+      const descEl = document.createElement("div");
+      descEl.className = "mode-desc";
+      descEl.textContent = m.desc;
+      body.appendChild(descEl);
+
+      const metaRow = document.createElement("div");
+      metaRow.className = "mode-meta-row tabular";
+      const bestEl = document.createElement("span");
+      bestEl.textContent = `Best: ${mb.toLocaleString()}`;
+      const statusEl = document.createElement("span");
+      statusEl.className = isActive ? "mode-active-tag" : "";
+      statusEl.textContent = isActive ? "✓ Active" : "Tap to select";
+      metaRow.appendChild(bestEl);
+      metaRow.appendChild(statusEl);
+      body.appendChild(metaRow);
+
+      card.appendChild(body);
+      card.addEventListener("click", () => {
+        setActiveMode(m.id);
+        audio.swoosh();
+        closeModeModal();
+      });
+      modeList.appendChild(card);
+    });
+  }
+
+  function openModeModal() {
+    if (state !== "ready" && state !== "gameover") return false;
+    if (!modeOverlay) return false;
+    if (shopOpen) {
+      shopOpen = false;
+      shopOverlay.hidden = true;
+    }
+    if (achOpen) {
+      achOpen = false;
+      achOverlay.hidden = true;
+    }
+    modeOpen = true;
+    audio.swoosh();
+    renderModesList();
+    updateHudIcons();
+    modeOverlay.hidden = false;
+    return true;
+  }
+
+  function closeModeModal() {
+    if (!modeOpen) return;
+    modeOpen = false;
+    if (modeOverlay) modeOverlay.hidden = true;
     updateHudIcons();
     canvas.focus({ preventScroll: true });
   }
@@ -6482,6 +6748,26 @@
     ctx.fillStyle = '#FFFFFF';
     ctx.fillText(String(score), 0, 0);
     ctx.restore();
+
+    if (activeModeId !== 'classic') {
+      const mode = getMode();
+      ctx.save();
+      ctx.font = '800 11px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+      const label = `${mode.icon} ${mode.shortName} • ${mode.badge}`;
+      const pillW = Math.min(W - 40, ctx.measureText(label).width + 22);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.44)';
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - pillW / 2, 166, pillW, 22, 11);
+      ctx.fill();
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FEF08A';
+      ctx.fillText(label, W / 2, 177.5);
+      ctx.restore();
+    }
   }
 
   function drawReadyOverlay() {
@@ -6489,6 +6775,7 @@
     const bob = Math.sin(elapsed * 3.1) * 4;
     const sanctuaryCount = SANCTUARY_ACHIEVEMENTS.filter((a) => unlockedAchievements.has(a.id)).length;
     const allComplete = unlockedAchievements.size === ACHIEVEMENTS.length;
+    const hasGC = unlockedAchievements.has('mastery_shop_tycoon');
 
     ctx.save();
     ctx.textAlign = 'center';
@@ -6503,23 +6790,25 @@
     ctx.fillStyle = titleGrad;
     ctx.fillText('FLAPPY BIRD', W / 2, 148 + bob);
 
-    ctx.font = '700 12.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+    ctx.font = '700 12.2px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
     const subText = allComplete
-      ? '★ All 30 Feats Complete • Living Legend ★'
-      : `Sanctuary Lv. ${sanctuaryCount} / ${SANCTUARY_ACHIEVEMENTS.length}  •  Birds ${unlockedSkins.size} / ${BIRD_SKINS.length}`;
-    const subW = Math.min(W - 36, ctx.measureText(subText).width + 28);
+      ? `★ All ${ACHIEVEMENTS.length} Feats Complete • Living Legend ★`
+      : hasGC
+        ? `★ Grand Collector • Sanctuary ${sanctuaryCount}/${SANCTUARY_ACHIEVEMENTS.length} • ${unlockedSkins.size}/${BIRD_SKINS.length} Birds`
+        : `Sanctuary Lv. ${sanctuaryCount} / ${SANCTUARY_ACHIEVEMENTS.length}  •  Birds ${unlockedSkins.size} / ${BIRD_SKINS.length}`;
+    const subW = Math.min(W - 28, ctx.measureText(subText).width + 26);
     const subY = 188 + bob;
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+    ctx.fillStyle = hasGC ? 'rgba(120, 53, 15, 0.48)' : 'rgba(15, 23, 42, 0.32)';
+    ctx.strokeStyle = hasGC ? 'rgba(253, 224, 71, 0.72)' : 'rgba(255, 255, 255, 0.24)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.roundRect(W / 2 - subW / 2, subY - 13, subW, 26, 13);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+    ctx.fillStyle = hasGC ? '#FEF08A' : 'rgba(255, 255, 255, 0.96)';
     ctx.fillText(subText, W / 2, subY + 0.5);
     ctx.restore();
 
@@ -6602,6 +6891,7 @@
     if (state !== 'gameover') return;
     const ease = 1 - Math.pow(1 - cardProgress, 3);
     const slideY = (1 - ease) * 54;
+    const mode = getMode();
 
     ctx.save();
     ctx.fillStyle = `rgba(6, 9, 19, ${(0.48 * ease).toFixed(2)})`;
@@ -6614,14 +6904,31 @@
     ctx.shadowBlur = 16;
     ctx.font = '900 38px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText('Game Over', W / 2, 174);
+    ctx.fillText('Game Over', W / 2, 146);
     ctx.shadowBlur = 0;
+
+    ctx.font = '800 12px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+    const modeLabel = `${mode.icon} ${mode.name} ▾`;
+    const modeBtnW = Math.min(240, ctx.measureText(modeLabel).width + 28);
+    const modeBtnH = 26;
+    const modeBtnX = (W - modeBtnW) / 2;
+    const modeBtnY = 174;
+    goModeBtn = { x: modeBtnX, y: modeBtnY, w: modeBtnW, h: modeBtnH };
+    ctx.fillStyle = activeModeId === 'classic' ? 'rgba(30, 41, 59, 0.78)' : 'rgba(120, 53, 15, 0.72)';
+    ctx.strokeStyle = activeModeId === 'classic' ? 'rgba(255, 255, 255, 0.28)' : 'rgba(250, 204, 21, 0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(modeBtnX, modeBtnY, modeBtnW, modeBtnH, 13);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = activeModeId === 'classic' ? '#E2E8F0' : '#FEF08A';
+    ctx.fillText(modeLabel, W / 2, modeBtnY + modeBtnH / 2 + 0.5);
 
     const hasRunAch = runUnlockedAchievements.length > 0;
     const cardW = Math.min(328, W - 36);
     const cardH = hasRunAch ? 276 : 248;
     const cardX = (W - cardW) / 2;
-    const cardY = 208;
+    const cardY = 212;
 
     const cardGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
     cardGrad.addColorStop(0, 'rgba(30, 41, 59, 0.88)');
@@ -6703,11 +7010,12 @@
 
     ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
     ctx.fillStyle = 'rgba(148, 163, 184, 0.95)';
-    ctx.fillText('BEST', statX, cardY + 118);
+    ctx.fillText(activeModeId === 'classic' ? 'BEST' : `${mode.shortName} BEST`, statX, cardY + 118);
 
+    const shownBest = activeModeId === 'classic' ? bestScore : stats.modeBest[activeModeId] || 0;
     ctx.font = '800 30px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
     ctx.fillStyle = '#FEF08A';
-    ctx.fillText(String(bestScore), statX, cardY + 152);
+    ctx.fillText(String(shownBest), statX, cardY + 152);
 
     if (isNewBest) {
       ctx.fillStyle = '#F43F5E';
@@ -6728,13 +7036,15 @@
 
     ctx.font = '700 14px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
     ctx.fillStyle = '#FDE047';
-    ctx.fillText(`+${runCoins} Coins Collected   •   Bank: ${totalCoins}`, W / 2, cardY + 222);
+    ctx.fillText(`+${runCoins.toLocaleString()} Coins   •   Bank: ${totalCoins.toLocaleString()}`, W / 2, cardY + 222);
 
     if (hasRunAch) {
-      const unlockedSkinsThisRun = runUnlockedAchievements.filter((a) => Boolean(a.unlocksSkin));
-      const isSkinHighlight = unlockedSkinsThisRun.length > 0;
-      ctx.fillStyle = isSkinHighlight ? 'rgba(56, 189, 248, 0.18)' : 'rgba(52, 211, 153, 0.18)';
-      ctx.strokeStyle = isSkinHighlight ? 'rgba(103, 232, 249, 0.5)' : 'rgba(52, 211, 153, 0.45)';
+      const unlockedCosmetics = runUnlockedAchievements.filter((a) =>
+        Boolean(a.unlocksSkin || a.unlocksTheme || a.unlocksTrail || a.unlocksCompanion)
+      );
+      const isCosmeticHighlight = unlockedCosmetics.length > 0;
+      ctx.fillStyle = isCosmeticHighlight ? 'rgba(56, 189, 248, 0.18)' : 'rgba(52, 211, 153, 0.18)';
+      ctx.strokeStyle = isCosmeticHighlight ? 'rgba(103, 232, 249, 0.5)' : 'rgba(52, 211, 153, 0.45)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.roundRect(cardX + 22, cardY + 239, cardW - 44, 24, 12);
@@ -6742,19 +7052,25 @@
       ctx.stroke();
 
       ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-      ctx.fillStyle = isSkinHighlight ? '#BAE6FD' : '#A7F3D0';
+      ctx.fillStyle = isCosmeticHighlight ? '#BAE6FD' : '#A7F3D0';
       let label;
       if (runUnlockedAchievements.length === 1) {
         const only = runUnlockedAchievements[0];
         if (only.unlocksSkin && SKIN_BY_ID[only.unlocksSkin]) {
           label = `✦ New Bird Skin: ${SKIN_BY_ID[only.unlocksSkin].name}!`;
+        } else if (only.unlocksTheme && THEMES[only.unlocksTheme]) {
+          label = `✦ New World: ${THEMES[only.unlocksTheme].name}!`;
+        } else if (only.unlocksTrail && TRAIL_BY_ID[only.unlocksTrail]) {
+          label = `✦ New Trail: ${TRAIL_BY_ID[only.unlocksTrail].name}!`;
+        } else if (only.unlocksCompanion && COMPANION_BY_ID[only.unlocksCompanion]) {
+          label = `✦ New Buddy: ${COMPANION_BY_ID[only.unlocksCompanion].name}!`;
         } else {
-          label = `✦ Nest Upgrade: ${only.name}!`;
+          label = `✦ Sanctuary Upgrade: ${only.name}!`;
         }
-      } else if (unlockedSkinsThisRun.length > 0) {
-        label = `✦ ${runUnlockedAchievements.length} Feats & ${unlockedSkinsThisRun.length} New Skin${
-          unlockedSkinsThisRun.length > 1 ? 's' : ''
-        } Unlocked!`;
+      } else if (unlockedCosmetics.length > 0) {
+        label = `✦ ${runUnlockedAchievements.length} Feats & ${unlockedCosmetics.length} New Unlock${
+          unlockedCosmetics.length > 1 ? 's' : ''
+        }!`;
       } else {
         label = `✦ ${runUnlockedAchievements.length} New Sanctuary Upgrades Built!`;
       }
@@ -6900,6 +7216,7 @@
       e.preventDefault();
       if (shopOpen) closeShop();
       if (achOpen) closeAchievements();
+      if (modeOpen) closeModeModal();
       return;
     }
     if (e.code === 'KeyS') {
@@ -6961,6 +7278,12 @@
       setAchTab('skins');
     });
   }
+  if (tabAchMastery) {
+    tabAchMastery.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setAchTab('mastery');
+    });
+  }
 
   btnShop.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -6988,6 +7311,36 @@
     tabShopThemes.addEventListener('click', (e) => {
       e.stopPropagation();
       setShopTab('themes');
+    });
+  }
+  if (tabShopTrails) {
+    tabShopTrails.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setShopTab('trails');
+    });
+  }
+  if (tabShopCompanions) {
+    tabShopCompanions.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setShopTab('companions');
+    });
+  }
+  if (btnModePill) {
+    btnModePill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openModeModal();
+    });
+  }
+  if (btnModeClose) {
+    btnModeClose.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeModeModal();
+    });
+  }
+  if (modeBackdrop) {
+    modeBackdrop.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeModeModal();
     });
   }
 

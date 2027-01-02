@@ -26,7 +26,7 @@
       <header class="floating-hud" aria-label="Game controls">
         <div class="hud-stats">
           <button class="hud-pill hud-stat-pill hud-best-btn" id="hud-best-pill" type="button" title="Open Sanctuary Achievements (A)" aria-label="Best score and achievements">
-            <svg class="hud-svg icon-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg id="hud-best-trophy" class="hud-svg icon-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
               <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
               <path d="M4 22h16"/>
@@ -34,6 +34,7 @@
               <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
               <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
             </svg>
+            <span id="hud-best-mode-icon" class="hud-mode-icon" hidden aria-hidden="true"></span>
             <span id="hud-best-val" class="tabular">0</span>
           </button>
 
@@ -85,6 +86,11 @@
         </div>
       </header>
 
+      <!-- Ready-screen Flight Mode Selector Pill (hidden during active flight) -->
+      <button id="btn-mode-pill" class="ready-mode-pill" type="button" title="Select Flight Mode" aria-label="Select Flight Mode">
+        🪽 Classic ▾
+      </button>
+
       <!-- Non-blocking Achievement Unlock Toast -->
       <div id="ach-toast" class="ach-toast" role="status" aria-live="polite" hidden>
         <div class="ach-toast-icon" id="ach-toast-icon" aria-hidden="true">★</div>
@@ -99,6 +105,28 @@
         </div>
       </div>
 
+      <!-- Modern iOS Frosted Glass Flight Modes Sheet -->
+      <section id="mode-overlay" class="shop-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="mode-title">
+        <div class="shop-backdrop" id="mode-backdrop"></div>
+        <div class="shop-sheet mode-sheet" id="mode-sheet">
+          <div class="shop-handle" aria-hidden="true"></div>
+          <div class="shop-header">
+            <div>
+              <h2 id="mode-title">Flight Modes</h2>
+              <p class="shop-subtitle">Classic PB stays pure • Challenge Modes boost coins &amp; unlock feats</p>
+            </div>
+            <div class="shop-header-right">
+              <button id="btn-mode-close" class="shop-close-btn" type="button" aria-label="Close flight modes">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="mode-list" id="mode-list" role="list"></div>
+        </div>
+      </section>
+
       <!-- Modern iOS Frosted Glass Achievements & Sanctuary Sheet -->
       <section id="ach-overlay" class="shop-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ach-title">
         <div class="shop-backdrop" id="ach-backdrop"></div>
@@ -107,7 +135,7 @@
           <div class="shop-header">
             <div>
               <h2 id="ach-title">Achievements</h2>
-              <p class="shop-subtitle" id="ach-progress">0 / 20 Pillar &amp; Nest Upgrades</p>
+              <p class="shop-subtitle" id="ach-progress">0 / 35 Pillar &amp; Nest Upgrades</p>
             </div>
             <div class="shop-header-right">
               <div class="ach-summary-pill" id="ach-tier-pill">Nest Lv. 0</div>
@@ -119,14 +147,18 @@
             </div>
           </div>
 
-          <div class="shop-tabs ach-tabs" role="tablist" aria-label="Achievement categories">
+          <div class="shop-tabs ach-tabs ach-tabs-3" role="tablist" aria-label="Achievement categories">
             <button id="tab-ach-sanctuary" class="shop-tab is-active" type="button" role="tab" aria-selected="true">
-              <span>Sanctuary (20)</span>
+              <span>Sanctuary (35)</span>
               <span id="tab-ach-sanctuary-dot" class="tab-dot ach-dot" hidden aria-hidden="true"></span>
             </button>
             <button id="tab-ach-skins" class="shop-tab" type="button" role="tab" aria-selected="false">
-              <span>Skin Feats (10)</span>
+              <span>Skins (20)</span>
               <span id="tab-ach-skins-dot" class="tab-dot ach-dot" hidden aria-hidden="true"></span>
+            </button>
+            <button id="tab-ach-mastery" class="shop-tab" type="button" role="tab" aria-selected="false">
+              <span>Mastery (9)</span>
+              <span id="tab-ach-mastery-dot" class="tab-dot ach-dot" hidden aria-hidden="true"></span>
             </button>
           </div>
 
@@ -141,7 +173,7 @@
         </div>
       </section>
 
-      <!-- Modern iOS Frosted Glass Shop Sheet (Birds & Worlds) -->
+      <!-- Modern iOS Frosted Glass Shop Sheet (Birds, Worlds, Trails & Companions) -->
       <section id="shop-overlay" class="shop-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="shop-title">
         <div class="shop-backdrop" id="shop-backdrop"></div>
         <div class="shop-sheet" id="shop-sheet">
@@ -149,7 +181,7 @@
           <div class="shop-header">
             <div>
               <h2 id="shop-title">Shop</h2>
-              <p class="shop-subtitle" id="shop-progress">1 / 20 Birds Unlocked</p>
+              <p class="shop-subtitle" id="shop-progress">1 / 40 Birds Unlocked</p>
             </div>
             <div class="shop-header-right">
               <div class="shop-balance" aria-label="Coin balance">
@@ -164,14 +196,22 @@
             </div>
           </div>
 
-          <div class="shop-tabs" role="tablist" aria-label="Shop categories">
+          <div class="shop-tabs shop-tabs-4" role="tablist" aria-label="Shop categories">
             <button id="tab-shop-skins" class="shop-tab is-active" type="button" role="tab" aria-selected="true">
               <span>Birds</span>
               <span id="tab-skins-dot" class="tab-dot" hidden aria-hidden="true"></span>
             </button>
             <button id="tab-shop-themes" class="shop-tab" type="button" role="tab" aria-selected="false">
-              <span>Worlds &amp; Pipes</span>
+              <span>Worlds</span>
               <span id="tab-themes-dot" class="tab-dot" hidden aria-hidden="true"></span>
+            </button>
+            <button id="tab-shop-trails" class="shop-tab" type="button" role="tab" aria-selected="false">
+              <span>Trails</span>
+              <span id="tab-trails-dot" class="tab-dot" hidden aria-hidden="true"></span>
+            </button>
+            <button id="tab-shop-companions" class="shop-tab" type="button" role="tab" aria-selected="false">
+              <span>Buddies</span>
+              <span id="tab-companions-dot" class="tab-dot" hidden aria-hidden="true"></span>
             </button>
           </div>
 

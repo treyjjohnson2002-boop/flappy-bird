@@ -131,6 +131,14 @@ function createMockElement(tag = 'div', id = '') {
     getContext: () => ctx,
     _ctx: ctx
   };
+  let _innerHTML = '';
+  Object.defineProperty(el, 'innerHTML', {
+    get: () => _innerHTML,
+    set: (v) => {
+      _innerHTML = String(v || '');
+      if (_innerHTML === '') children.length = 0;
+    }
+  });
   Object.defineProperty(el, 'className', {
     get: () => Array.from(classes).join(' '),
     set: (v) => {
